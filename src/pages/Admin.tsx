@@ -1,0 +1,206 @@
+import { useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { useTables } from "@/hooks/useTables";
+import { useWaitlist } from "@/hooks/useWaitlist";
+import { AdminHeader } from "@/components/AdminHeader";
+import { TableCard } from "@/components/TableCard";
+import { WaitlistCard } from "@/components/WaitlistCard";
+import { AddToWaitlistDialog } from "@/components/AddToWaitlistDialog";
+import { OccupyTableDialog } from "@/components/OccupyTableDialog";
+import { CreateTableDialog } from "@/components/CreateTableDialog";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RestaurantTable } from "@/lib/supabase";
+import { Plus, Users, LayoutGrid, ListOrdered, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+export default function Admin() {
+  const { user, loading: authLoading, restaurantId } = useAuth();
+  const { tables, loading: tablesLoading, updateTableStatus, createTable } = useTables();
+  const { waitlist, loading: waitlistLoading, addToWaitlist, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
+  const { toast } = useToast();
+
+  const [addWaitlistOpen, setAddWaitlistOpen] = useState(false);
+  const [occupyDialogOpen, setOccupyDialogOpen] = useState(false);
+  const [createTableOpen, setCreateTableOpen] = useState(false);
+  const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
+
+  // Redirect if not authenticated
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const handleOccupyTable = (table: RestaurantTable) => {
+    setSelectedTable(table);
+    setOccupyDialogOpen(true);
+  };
+
+  const handleConfirmOccupy = async (tableId: string, customerName: string) => {
+    const success = await updateTableStatus(tableId, "occupied", customerName);
+    if (success) {
+      toast({ title: "Mesa ocupada!", description: `${selectedTable?.name} está agora ocupada.` });
+    }
+    return success;
+  };
+
+  const handleFreeTable = async (table: RestaurantTable) => {
+    const success = await updateTableStatus(table.id, "free");
+    
+    if (success) {
+      // Check waitlist and auto-assign
+      const nextInLine = getNextInLine();
+      
+      if (nextInLine) {
+        // Auto-assign the next person in line
+        const seatSuccess = await seatCustomer(nextInLine.id, table.id);
+        if (seatSuccess) {
+          await updateTableStatus(table.id, "occupied", nextInLine.customer_name);
+          toast({
+            title: "Cliente alocado automaticamente!",
+            description: `${nextInLine.customer_name} foi alocado à ${table.name}.`,
+          });
+        }
+      } else {
+        toast({ title: "Mesa liberada!", description: `${table.name} está agora livre.` });
+      }
+    }
+  };
+
+  const freeTables = tables.filter((t) => t.status === "free");
+  const occupiedTables = tables.filter((t) => t.status === "occupied");
+
+  const isLoading = tablesLoading || waitlistLoading;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <AdminHeader />
+
+      <main className="container py-4 pb-24">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <Tabs defaultValue="tables" className="w-full">
+            <TabsList className="w-full mb-4">
+              <TabsTrigger value="tables" className="flex-1 gap-2">
+                <LayoutGrid className="h-4 w-4" />
+                Mesas ({tables.length})
+              </TabsTrigger>
+              <TabsTrigger value="waitlist" className="flex-1 gap-2">
+                <ListOrdered className="h-4 w-4" />
+                Fila ({waitlist.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="tables" className="mt-0">
+              {/* Stats */}
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="p-3 rounded-lg bg-table-free-bg border border-table-free/20">
+                  <p className="text-2xl font-bold text-table-free">{freeTables.length}</p>
+                  <p className="text-sm text-muted-foreground">Livres</p>
+                </div>
+                <div className="p-3 rounded-lg bg-table-occupied-bg border border-table-occupied/20">
+                  <p className="text-2xl font-bold text-table-occupied">{occupiedTables.length}</p>
+                  <p className="text-sm text-muted-foreground">Ocupadas</p>
+                </div>
+              </div>
+
+              {/* Tables grid */}
+              {tables.length === 0 ? (
+                <div className="text-center py-12">
+                  <LayoutGrid className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+                  <p className="text-muted-foreground mb-4">Nenhuma mesa cadastrada</p>
+                  <Button onClick={() => setCreateTableOpen(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Criar Primeira Mesa
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {tables.map((table) => (
+                    <TableCard
+                      key={table.id}
+                      table={table}
+                      onOccupy={handleOccupyTable}
+                      onFree={handleFreeTable}
+                    />
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="waitlist" className="mt-0">
+              {/* Waitlist items */}
+              {waitlist.length === 0 ? (
+                <div className="text-center py-12">
+                  <Users className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+                  <p className="text-muted-foreground">Lista de espera vazia</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {waitlist.map((entry, index) => (
+                    <WaitlistCard
+                      key={entry.id}
+                      entry={entry}
+                      position={index + 1}
+                      onRemove={() => removeFromWaitlist(entry.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        )}
+      </main>
+
+      {/* Fixed bottom actions */}
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4">
+        <div className="container flex gap-3">
+          <Button
+            variant="outline"
+            className="flex-1"
+            onClick={() => setCreateTableOpen(true)}
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Nova Mesa
+          </Button>
+          <Button
+            className="flex-1"
+            onClick={() => setAddWaitlistOpen(true)}
+          >
+            <Users className="h-4 w-4 mr-2" />
+            Adicionar à Fila
+          </Button>
+        </div>
+      </div>
+
+      {/* Dialogs */}
+      <AddToWaitlistDialog
+        open={addWaitlistOpen}
+        onOpenChange={setAddWaitlistOpen}
+        onAdd={addToWaitlist}
+      />
+      <OccupyTableDialog
+        open={occupyDialogOpen}
+        onOpenChange={setOccupyDialogOpen}
+        table={selectedTable}
+        onOccupy={handleConfirmOccupy}
+      />
+      <CreateTableDialog
+        open={createTableOpen}
+        onOpenChange={setCreateTableOpen}
+        onCreate={createTable}
+      />
+    </div>
+  );
+}

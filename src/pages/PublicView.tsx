@@ -1,0 +1,91 @@
+import { useParams } from "react-router-dom";
+import { usePublicTables } from "@/hooks/usePublicTables";
+import { TableCard } from "@/components/TableCard";
+import { Loader2, Utensils, AlertCircle } from "lucide-react";
+
+export default function PublicView() {
+  const { slug } = useParams<{ slug: string }>();
+  const { tables, restaurant, loading, error } = usePublicTables(slug || "");
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error || !restaurant) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+        <h1 className="text-xl font-semibold text-foreground mb-2">Restaurante não encontrado</h1>
+        <p className="text-muted-foreground text-center">
+          Verifique o link e tente novamente.
+        </p>
+      </div>
+    );
+  }
+
+  const freeTables = tables.filter((t) => t.status === "free");
+  const occupiedTables = tables.filter((t) => t.status === "occupied");
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-card border-b border-border">
+        <div className="container py-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
+              <Utensils className="h-5 w-5 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="font-semibold text-foreground leading-tight">{restaurant.name}</h1>
+              <p className="text-xs text-muted-foreground">Mesas disponíveis</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="container py-4">
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="p-4 rounded-lg bg-table-free-bg border border-table-free/20 text-center">
+            <p className="text-3xl font-bold text-table-free">{freeTables.length}</p>
+            <p className="text-sm text-muted-foreground">Mesas Livres</p>
+          </div>
+          <div className="p-4 rounded-lg bg-table-occupied-bg border border-table-occupied/20 text-center">
+            <p className="text-3xl font-bold text-table-occupied">{occupiedTables.length}</p>
+            <p className="text-sm text-muted-foreground">Mesas Ocupadas</p>
+          </div>
+        </div>
+
+        {/* Tables grid */}
+        {tables.length === 0 ? (
+          <div className="text-center py-12">
+            <Utensils className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+            <p className="text-muted-foreground">Nenhuma mesa cadastrada</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {tables.map((table) => (
+              <TableCard key={table.id} table={table} isReadOnly />
+            ))}
+          </div>
+        )}
+
+        {/* Legend */}
+        <div className="mt-8 flex items-center justify-center gap-6 text-sm">
+          <div className="flex items-center gap-2">
+            <div className="h-3 w-3 rounded-full bg-table-free" />
+            <span className="text-muted-foreground">Livre</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="h-3 w-3 rounded-full bg-table-occupied" />
+            <span className="text-muted-foreground">Ocupada</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
