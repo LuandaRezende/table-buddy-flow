@@ -97,7 +97,20 @@ export function useTables() {
       return false;
     }
 
-    toast({ title: "Mesa criada!", description: `Mesa "${name}" foi adicionada.` });
+    return true;
+  };
+
+  const updateTable = async (tableId: string, name: string, capacity: number) => {
+    const { error } = await supabase
+      .from("tables")
+      .update({ name, capacity })
+      .eq("id", tableId);
+
+    if (error) {
+      toast({ title: "Erro ao atualizar mesa", description: error.message, variant: "destructive" });
+      return false;
+    }
+
     return true;
   };
 
@@ -112,5 +125,5 @@ export function useTables() {
     return true;
   };
 
-  return { tables, loading, updateTableStatus, createTable, deleteTable, refetch: fetchTables };
+  return { tables, loading, updateTableStatus, createTable, updateTable, deleteTable, refetch: fetchTables };
 }
