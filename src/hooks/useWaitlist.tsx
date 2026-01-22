@@ -78,6 +78,20 @@ export function useWaitlist() {
     return true;
   };
 
+  const updateWaitlistEntry = async (entryId: string, customerName: string, partySize: number) => {
+    const { error } = await supabase
+      .from("waitlist")
+      .update({ customer_name: customerName, party_size: partySize })
+      .eq("id", entryId);
+
+    if (error) {
+      toast({ title: "Erro ao atualizar entrada", description: error.message, variant: "destructive" });
+      return false;
+    }
+
+    return true;
+  };
+
   const removeFromWaitlist = async (entryId: string) => {
     const { error } = await supabase
       .from("waitlist")
@@ -118,6 +132,7 @@ export function useWaitlist() {
     waitlist,
     loading,
     addToWaitlist,
+    updateWaitlistEntry,
     removeFromWaitlist,
     seatCustomer,
     getNextInLine,

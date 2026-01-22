@@ -9,33 +9,27 @@ import { WaitlistCard } from "@/components/WaitlistCard";
 import { AddToWaitlistDialog } from "@/components/AddToWaitlistDialog";
 import { OccupyTableDialog } from "@/components/OccupyTableDialog";
 import { CreateTableDialog } from "@/components/CreateTableDialog";
+import { EditTableDialog } from "@/components/EditTableDialog";
+import { EditWaitlistDialog } from "@/components/EditWaitlistDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RestaurantTable } from "@/lib/supabase";
+import { RestaurantTable, WaitlistEntry } from "@/lib/supabase";
 import { Plus, Users, LayoutGrid, ListOrdered, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Admin() {
-  const { user, loading: authLoading, restaurantId } = useAuth();
-  const { tables, loading: tablesLoading, updateTableStatus, createTable, deleteTable } = useTables();
-  const { waitlist, loading: waitlistLoading, addToWaitlist, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
+  const { user, loading: authLoading } = useAuth();
+  const { tables, loading: tablesLoading, updateTableStatus, createTable, updateTable, deleteTable } = useTables();
+  const { waitlist, loading: waitlistLoading, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
   const { toast } = useToast();
 
   const [addWaitlistOpen, setAddWaitlistOpen] = useState(false);
   const [occupyDialogOpen, setOccupyDialogOpen] = useState(false);
   const [createTableOpen, setCreateTableOpen] = useState(false);
+  const [editTableOpen, setEditTableOpen] = useState(false);
+  const [editWaitlistOpen, setEditWaitlistOpen] = useState(false);
   const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
-
-  const handleDeleteTable = async (table: RestaurantTable) => {
-    if (table.status === "occupied") {
-      toast({ title: "Erro", description: "Não é possível excluir uma mesa ocupada.", variant: "destructive" });
-      return;
-    }
-    const success = await deleteTable(table.id);
-    if (success) {
-      toast({ title: "Mesa excluída!", description: `${table.name} foi removida.` });
-    }
-  };
+  const [selectedWaitlistEntry, setSelectedWaitlistEntry] = useState<WaitlistEntry | null>(null);
 
   // Redirect if not authenticated
   if (authLoading) {
@@ -67,11 +61,9 @@ export default function Admin() {
     const success = await updateTableStatus(table.id, "free");
     
     if (success) {
-      // Check waitlist and auto-assign
       const nextInLine = getNextInLine();
       
       if (nextInLine) {
-        // Auto-assign the next person in line
         const seatSuccess = await seatCustomer(nextInLine.id, table.id);
         if (seatSuccess) {
           await updateTableStatus(table.id, "occupied", nextInLine.customer_name);
@@ -84,6 +76,58 @@ export default function Admin() {
         toast({ title: "Mesa liberada!", description: `${table.name} está agora livre.` });
       }
     }
+  };
+
+  const handleDeleteTable = async (table: RestaurantTable) => {
+    if (table.status === "occupied") {
+      toast({ title: "Erro", description: "Não é possível excluir uma mesa ocupada.", variant: "destructive" });
+      return;
+    }
+    const success = await deleteTable(table.id);
+    if (success) {
+      toast({ title: "Mesa excluída!", description: `${table.name} foi removida.` });
+    }
+  };
+
+  const handleEditTable = (table: RestaurantTable) => {
+    setSelectedTable(table);
+    setEditTableOpen(true);
+  };
+
+  const handleConfirmEditTable = async (tableId: string, name: string, capacity: number) => {
+    const success = await updateTable(tableId, name, capacity);
+    if (success) {
+      toast({ title: "Mesa atualizada!", description: `${name} foi atualizada.` });
+    }
+    return success;
+  };
+
+  const handleEditWaitlistEntry = (entry: WaitlistEntry) => {
+    setSelectedWaitlistEntry(entry);
+    setEditWaitlistOpen(true);
+  };
+
+  const handleConfirmEditWaitlist = async (entryId: string, customerName: string, partySize: number) => {
+    const success = await updateWaitlistEntry(entryId, customerName, partySize);
+    if (success) {
+      toast({ title: "Entrada atualizada!", description: `${customerName} foi atualizado.` });
+    }
+    return success;
+  };
+
+  const handleRemoveFromWaitlist = async (entry: WaitlistEntry) => {
+    const success = await removeFromWaitlist(entry.id);
+    if (success) {
+      toast({ title: "Removido da fila!", description: `${entry.customer_name} foi removido.` });
+    }
+  };
+
+  const handleCreateTable = async (name: string, capacity: number) => {
+    const success = await createTable(name, capacity);
+    if (success) {
+      toast({ title: "Mesa criada!", description: `${name} foi adicionada.` });
+    }
+    return success;
   };
 
   const freeTables = tables.filter((t) => t.status === "free");
@@ -144,6 +188,7 @@ export default function Admin() {
                       table={table}
                       onOccupy={handleOccupyTable}
                       onFree={handleFreeTable}
+                      onEdit={handleEditTable}
                       onDelete={handleDeleteTable}
                     />
                   ))}
@@ -165,7 +210,8 @@ export default function Admin() {
                       key={entry.id}
                       entry={entry}
                       position={index + 1}
-                      onRemove={() => removeFromWaitlist(entry.id)}
+                      onEdit={handleEditWaitlistEntry}
+                      onRemove={handleRemoveFromWaitlist}
                     />
                   ))}
                 </div>
@@ -211,7 +257,19 @@ export default function Admin() {
       <CreateTableDialog
         open={createTableOpen}
         onOpenChange={setCreateTableOpen}
-        onCreate={createTable}
+        onCreate={handleCreateTable}
+      />
+      <EditTableDialog
+        open={editTableOpen}
+        onOpenChange={setEditTableOpen}
+        table={selectedTable}
+        onEdit={handleConfirmEditTable}
+      />
+      <EditWaitlistDialog
+        open={editWaitlistOpen}
+        onOpenChange={setEditWaitlistOpen}
+        entry={selectedWaitlistEntry}
+        onEdit={handleConfirmEditWaitlist}
       />
     </div>
   );

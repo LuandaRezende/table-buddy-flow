@@ -1,0 +1,90 @@
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Pencil, Users } from "lucide-react";
+import { RestaurantTable } from "@/lib/supabase";
+
+interface EditTableDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  table: RestaurantTable | null;
+  onEdit: (tableId: string, name: string, capacity: number) => Promise<boolean>;
+}
+
+export function EditTableDialog({ open, onOpenChange, table, onEdit }: EditTableDialogProps) {
+  const [name, setName] = useState("");
+  const [capacity, setCapacity] = useState("4");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (table) {
+      setName(table.name);
+      setCapacity(String(table.capacity));
+    }
+  }, [table]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !table) return;
+
+    setLoading(true);
+    const success = await onEdit(table.id, name.trim(), parseInt(capacity) || 4);
+    setLoading(false);
+
+    if (success) {
+      onOpenChange(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Pencil className="h-5 w-5 text-primary" />
+            Editar Mesa
+          </DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="editTableName">Nome da Mesa</Label>
+            <Input
+              id="editTableName"
+              placeholder="Ex: Mesa 01, Área Externa 1..."
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="editCapacity" className="flex items-center gap-1.5">
+              <Users className="h-4 w-4" />
+              Capacidade
+            </Label>
+            <Input
+              id="editCapacity"
+              type="number"
+              min="1"
+              max="50"
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+            />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={!name.trim() || loading}>
+              {loading ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

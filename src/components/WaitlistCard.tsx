@@ -1,5 +1,5 @@
 import { WaitlistEntry } from "@/lib/supabase";
-import { Users, Clock, X } from "lucide-react";
+import { Users, Clock, X, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -8,9 +8,10 @@ interface WaitlistCardProps {
   entry: WaitlistEntry;
   position: number;
   onRemove?: (entry: WaitlistEntry) => void;
+  onEdit?: (entry: WaitlistEntry) => void;
 }
 
-export function WaitlistCard({ entry, position, onRemove }: WaitlistCardProps) {
+export function WaitlistCard({ entry, position, onRemove, onEdit }: WaitlistCardProps) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg bg-waitlist-bg border border-waitlist/20 animate-slide-up">
       {/* Position */}
@@ -35,6 +36,18 @@ export function WaitlistCard({ entry, position, onRemove }: WaitlistCardProps) {
           </span>
         </div>
       </div>
+
+      {/* Edit button */}
+      {onEdit && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="flex-shrink-0 h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10"
+          onClick={() => onEdit(entry)}
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+      )}
 
       {/* Remove button */}
       {onRemove && (

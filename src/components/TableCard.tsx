@@ -1,5 +1,5 @@
 import { RestaurantTable } from "@/lib/supabase";
-import { Users, Clock, UserPlus, UserMinus, Trash2 } from "lucide-react";
+import { Users, Clock, UserPlus, UserMinus, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -10,10 +10,11 @@ interface TableCardProps {
   onOccupy?: (table: RestaurantTable) => void;
   onFree?: (table: RestaurantTable) => void;
   onDelete?: (table: RestaurantTable) => void;
+  onEdit?: (table: RestaurantTable) => void;
   isReadOnly?: boolean;
 }
 
-export function TableCard({ table, onOccupy, onFree, onDelete, isReadOnly = false }: TableCardProps) {
+export function TableCard({ table, onOccupy, onFree, onDelete, onEdit, isReadOnly = false }: TableCardProps) {
   const isFree = table.status === "free";
   
   return (
@@ -25,15 +26,28 @@ export function TableCard({ table, onOccupy, onFree, onDelete, isReadOnly = fals
           : "border-table-occupied/30 bg-table-occupied-bg"
       )}
     >
-      {/* Delete button */}
-      {!isReadOnly && isFree && onDelete && (
-        <button
-          onClick={() => onDelete(table)}
-          className="absolute top-2 right-2 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-          title="Excluir mesa"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+      {/* Action buttons */}
+      {!isReadOnly && isFree && (
+        <div className="absolute top-2 right-2 flex gap-1">
+          {onEdit && (
+            <button
+              onClick={() => onEdit(table)}
+              className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+              title="Editar mesa"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              onClick={() => onDelete(table)}
+              className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              title="Excluir mesa"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       )}
 
       {/* Status indicator */}
