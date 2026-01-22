@@ -1,16 +1,17 @@
 import { useEffect, useState, useCallback, createContext, useContext, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { useNavigate } from "react-router-dom";
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
   restaurantId: string | null;
+  needsSetup: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, restaurantName: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  setupRestaurant: (restaurantName: string) => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -20,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
+  const [needsSetup, setNeedsSetup] = useState(false);
 
   const fetchRestaurantId = useCallback(async (userId: string) => {
     const { data } = await supabase
@@ -28,7 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq("user_id", userId)
       .maybeSingle();
     
-    setRestaurantId(data?.restaurant_id || null);
+    if (data?.restaurant_id) {
+      setRestaurantId(data.restaurant_id);
+      setNeedsSetup(false);
+    } else {
+      setRestaurantId(null);
+      setNeedsSetup(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -43,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setTimeout(() => fetchRestaurantId(session.user.id), 0);
         } else {
           setRestaurantId(null);
+          setNeedsSetup(false);
         }
         
         setLoading(false);
@@ -113,7 +122,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setRestaurantId(restaurantData.id);
+    setNeedsSetup(false);
     return { error: null };
+  };
+
+  const setupRestaurant = async (restaurantName: string): Promise<boolean> => {
+    if (!user) return false;
+
+    // Create restaurant
+    const slug = restaurantName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+
+    const { data: restaurantData, error: restaurantError } = await supabase
+      .from("restaurants")
+      .insert({ name: restaurantName, slug: `${slug}-${Date.now()}` })
+      .select()
+      .single();
+
+    if (restaurantError) {
+      console.error("Error creating restaurant:", restaurantError);
+      return false;
+    }
+
+    // Link user to restaurant as admin
+    const { error: linkError } = await supabase
+      .from("restaurant_users")
+      .insert({
+        restaurant_id: restaurantData.id,
+        user_id: user.id,
+        role: "admin",
+      });
+
+    if (linkError) {
+      console.error("Error linking user to restaurant:", linkError);
+      return false;
+    }
+
+    setRestaurantId(restaurantData.id);
+    setNeedsSetup(false);
+    return true;
   };
 
   const signOut = async () => {
@@ -121,10 +170,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setSession(null);
     setRestaurantId(null);
+    setNeedsSetup(false);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, restaurantId, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, restaurantId, needsSetup, signIn, signUp, signOut, setupRestaurant }}>
       {children}
     </AuthContext.Provider>
   );
@@ -137,3 +187,4 @@ export function useAuth() {
   }
   return context;
 }
+
