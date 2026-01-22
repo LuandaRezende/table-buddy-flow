@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Admin() {
   const { user, loading: authLoading, restaurantId } = useAuth();
-  const { tables, loading: tablesLoading, updateTableStatus, createTable } = useTables();
+  const { tables, loading: tablesLoading, updateTableStatus, createTable, deleteTable } = useTables();
   const { waitlist, loading: waitlistLoading, addToWaitlist, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
   const { toast } = useToast();
 
@@ -25,6 +25,17 @@ export default function Admin() {
   const [occupyDialogOpen, setOccupyDialogOpen] = useState(false);
   const [createTableOpen, setCreateTableOpen] = useState(false);
   const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
+
+  const handleDeleteTable = async (table: RestaurantTable) => {
+    if (table.status === "occupied") {
+      toast({ title: "Erro", description: "Não é possível excluir uma mesa ocupada.", variant: "destructive" });
+      return;
+    }
+    const success = await deleteTable(table.id);
+    if (success) {
+      toast({ title: "Mesa excluída!", description: `${table.name} foi removida.` });
+    }
+  };
 
   // Redirect if not authenticated
   if (authLoading) {
@@ -133,6 +144,7 @@ export default function Admin() {
                       table={table}
                       onOccupy={handleOccupyTable}
                       onFree={handleFreeTable}
+                      onDelete={handleDeleteTable}
                     />
                   ))}
                 </div>
