@@ -1,5 +1,5 @@
 import { RestaurantTable } from "@/lib/supabase";
-import { Users, Clock, UserPlus, UserMinus } from "lucide-react";
+import { Users, Clock, UserPlus, UserMinus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -9,10 +9,11 @@ interface TableCardProps {
   table: RestaurantTable;
   onOccupy?: (table: RestaurantTable) => void;
   onFree?: (table: RestaurantTable) => void;
+  onDelete?: (table: RestaurantTable) => void;
   isReadOnly?: boolean;
 }
 
-export function TableCard({ table, onOccupy, onFree, isReadOnly = false }: TableCardProps) {
+export function TableCard({ table, onOccupy, onFree, onDelete, isReadOnly = false }: TableCardProps) {
   const isFree = table.status === "free";
   
   return (
@@ -24,13 +25,26 @@ export function TableCard({ table, onOccupy, onFree, isReadOnly = false }: Table
           : "border-table-occupied/30 bg-table-occupied-bg"
       )}
     >
+      {/* Delete button */}
+      {!isReadOnly && isFree && onDelete && (
+        <button
+          onClick={() => onDelete(table)}
+          className="absolute top-2 right-2 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          title="Excluir mesa"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      )}
+
       {/* Status indicator */}
-      <div
-        className={cn(
-          "absolute top-3 right-3 h-3 w-3 rounded-full",
-          isFree ? "bg-table-free animate-pulse-soft" : "bg-table-occupied"
-        )}
-      />
+      {!isFree && (
+        <div
+          className={cn(
+            "absolute top-3 right-3 h-3 w-3 rounded-full",
+            "bg-table-occupied"
+          )}
+        />
+      )}
 
       {/* Table name */}
       <h3 className="text-lg font-semibold text-foreground mb-2">{table.name}</h3>
