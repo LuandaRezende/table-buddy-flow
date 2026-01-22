@@ -11,6 +11,7 @@ import { OccupyTableDialog } from "@/components/OccupyTableDialog";
 import { CreateTableDialog } from "@/components/CreateTableDialog";
 import { EditTableDialog } from "@/components/EditTableDialog";
 import { EditWaitlistDialog } from "@/components/EditWaitlistDialog";
+import { SetupRestaurantDialog } from "@/components/SetupRestaurantDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RestaurantTable, WaitlistEntry } from "@/lib/supabase";
@@ -18,7 +19,7 @@ import { Plus, Users, LayoutGrid, ListOrdered, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Admin() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, needsSetup, setupRestaurant } = useAuth();
   const { tables, loading: tablesLoading, updateTableStatus, createTable, updateTable, deleteTable } = useTables();
   const { waitlist, loading: waitlistLoading, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
   const { toast } = useToast();
@@ -43,6 +44,16 @@ export default function Admin() {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
+
+  const handleSetupRestaurant = async (name: string) => {
+    const success = await setupRestaurant(name);
+    if (success) {
+      toast({ title: "Restaurante configurado!", description: `${name} está pronto para uso.` });
+    } else {
+      toast({ title: "Erro", description: "Não foi possível configurar o restaurante.", variant: "destructive" });
+    }
+    return success;
+  };
 
   const handleOccupyTable = (table: RestaurantTable) => {
     setSelectedTable(table);
@@ -243,6 +254,10 @@ export default function Admin() {
       </div>
 
       {/* Dialogs */}
+      <SetupRestaurantDialog
+        open={needsSetup}
+        onSetup={handleSetupRestaurant}
+      />
       <AddToWaitlistDialog
         open={addWaitlistOpen}
         onOpenChange={setAddWaitlistOpen}
