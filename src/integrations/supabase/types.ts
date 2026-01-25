@@ -204,6 +204,7 @@ export type Database = {
         Args: { _restaurant_id: string }
         Returns: boolean
       }
+      user_has_no_restaurant: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "staff"
