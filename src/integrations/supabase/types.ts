@@ -191,6 +191,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_become_first_admin: {
+        Args: { _restaurant_id: string }
+        Returns: boolean
+      }
       get_user_restaurant_id: { Args: never; Returns: string }
       has_restaurant_access: {
         Args: { _restaurant_id: string }
