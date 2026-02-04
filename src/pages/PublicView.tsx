@@ -1,11 +1,14 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { usePublicTables } from "@/hooks/usePublicTables";
 import { TableCard } from "@/components/TableCard";
-import { Loader2, Utensils, AlertCircle } from "lucide-react";
+import { WaitlistPublicModal } from "@/components/WaitlistPublicModal";
+import { Loader2, Utensils, AlertCircle, Users } from "lucide-react";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
-  const { tables, restaurant, loading, error } = usePublicTables(slug || "");
+  const { tables, waitlist, restaurant, loading, error } = usePublicTables(slug || "");
+  const [showWaitlist, setShowWaitlist] = useState(false);
 
   if (loading) {
     return (
@@ -29,6 +32,7 @@ export default function PublicView() {
 
   const freeTables = tables.filter((t) => t.status === "free");
   const occupiedTables = tables.filter((t) => t.status === "occupied");
+  const totalWaitingPeople = waitlist.reduce((acc, entry) => acc + entry.party_size, 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -49,7 +53,7 @@ export default function PublicView() {
 
       <main className="container py-4">
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="p-4 rounded-lg bg-table-free-bg border border-table-free/20 text-center">
             <p className="text-3xl font-bold text-table-free">{freeTables.length}</p>
             <p className="text-sm text-muted-foreground">Mesas Livres</p>
@@ -58,6 +62,13 @@ export default function PublicView() {
             <p className="text-3xl font-bold text-table-occupied">{occupiedTables.length}</p>
             <p className="text-sm text-muted-foreground">Mesas Ocupadas</p>
           </div>
+          <button
+            onClick={() => setShowWaitlist(true)}
+            className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-center hover:bg-primary/20 transition-colors cursor-pointer"
+          >
+            <p className="text-3xl font-bold text-primary">{totalWaitingPeople}</p>
+            <p className="text-sm text-muted-foreground">Na Fila</p>
+          </button>
         </div>
 
         {/* Tables grid */}
@@ -86,6 +97,13 @@ export default function PublicView() {
           </div>
         </div>
       </main>
+
+      {/* Waitlist Modal */}
+      <WaitlistPublicModal
+        open={showWaitlist}
+        onOpenChange={setShowWaitlist}
+        waitlist={waitlist}
+      />
     </div>
   );
 }
