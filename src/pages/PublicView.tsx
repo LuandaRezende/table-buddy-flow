@@ -32,7 +32,7 @@ export default function PublicView() {
 
   const freeTables = tables.filter((t) => t.status === "free");
   const occupiedTables = tables.filter((t) => t.status === "occupied");
-  const totalWaitingPeople = waitlist.reduce((acc, entry) => acc + entry.party_size, 0);
+  const totalWaitingEntries = waitlist.length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -66,7 +66,7 @@ export default function PublicView() {
             onClick={() => setShowWaitlist(true)}
             className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-center hover:bg-primary/20 transition-colors cursor-pointer"
           >
-            <p className="text-3xl font-bold text-primary">{totalWaitingPeople}</p>
+            <p className="text-3xl font-bold text-primary">{totalWaitingEntries}</p>
             <p className="text-sm text-muted-foreground">Na Fila</p>
           </button>
         </div>
