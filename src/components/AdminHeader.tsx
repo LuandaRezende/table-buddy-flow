@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { LogOut, Copy, ExternalLink } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
@@ -84,6 +85,7 @@ export function AdminHeader() {
               </a>
             </>
           )}
+          <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={signOut}>
             <LogOut className="h-4 w-4" />
           </Button>
