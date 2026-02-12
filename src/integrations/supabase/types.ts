@@ -195,6 +195,18 @@ export type Database = {
         Args: { _restaurant_id: string }
         Returns: boolean
       }
+      get_restaurant_waitlist_count: {
+        Args: { _restaurant_id: string }
+        Returns: number
+      }
+      get_restaurant_waitlist_public: {
+        Args: { _restaurant_id: string }
+        Returns: {
+          entry_created_at: string
+          entry_party_size: number
+          entry_position: number
+        }[]
+      }
       get_user_restaurant_id: { Args: never; Returns: string }
       has_restaurant_access: {
         Args: { _restaurant_id: string }
