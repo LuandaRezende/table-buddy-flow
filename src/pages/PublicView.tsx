@@ -4,6 +4,7 @@ import { usePublicTables } from "@/hooks/usePublicTables";
 import { TableCard } from "@/components/TableCard";
 import { WaitlistPublicModal } from "@/components/WaitlistPublicModal";
 import { Loader2, Utensils, AlertCircle, Users } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
@@ -38,7 +39,7 @@ export default function PublicView() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card border-b border-border">
-        <div className="container py-4">
+        <div className="container py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
               <Utensils className="h-5 w-5 text-primary-foreground" />
@@ -48,6 +49,7 @@ export default function PublicView() {
               <p className="text-xs text-muted-foreground">Mesas disponíveis</p>
             </div>
           </div>
+          <ThemeToggle />
         </div>
       </header>
 
