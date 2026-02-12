@@ -7,7 +7,7 @@ import { Loader2, Utensils, AlertCircle, Users } from "lucide-react";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
-  const { tables, waitlist, restaurant, loading, error } = usePublicTables(slug || "");
+  const { tables, waitlistCount, waitlistEntries, restaurant, loading, error } = usePublicTables(slug || "");
   const [showWaitlist, setShowWaitlist] = useState(false);
 
   if (loading) {
@@ -32,7 +32,7 @@ export default function PublicView() {
 
   const freeTables = tables.filter((t) => t.status === "free");
   const occupiedTables = tables.filter((t) => t.status === "occupied");
-  const totalWaitingEntries = waitlist.length;
+  const totalWaitingEntries = waitlistCount;
 
   return (
     <div className="min-h-screen bg-background">
@@ -102,7 +102,7 @@ export default function PublicView() {
       <WaitlistPublicModal
         open={showWaitlist}
         onOpenChange={setShowWaitlist}
-        waitlist={waitlist}
+        waitlistEntries={waitlistEntries}
       />
     </div>
   );

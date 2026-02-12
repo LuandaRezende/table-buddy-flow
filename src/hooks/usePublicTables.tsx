@@ -1,9 +1,16 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase, RestaurantTable, Restaurant, WaitlistEntry } from "@/lib/supabase";
+import { supabase, RestaurantTable, Restaurant } from "@/lib/supabase";
+
+export interface PublicWaitlistEntry {
+  entry_position: number;
+  entry_party_size: number;
+  entry_created_at: string;
+}
 
 export function usePublicTables(slug: string) {
   const [tables, setTables] = useState<RestaurantTable[]>([]);
-  const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
+  const [waitlistCount, setWaitlistCount] = useState(0);
+  const [waitlistEntries, setWaitlistEntries] = useState<PublicWaitlistEntry[]>([]);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,19 +36,15 @@ export function usePublicTables(slug: string) {
 
     setRestaurant(restaurantData as Restaurant);
 
-    // Fetch tables and waitlist in parallel
-    const [tablesResult, waitlistResult] = await Promise.all([
+    // Fetch tables and waitlist data in parallel using secure RPC functions
+    const [tablesResult, waitlistCountResult, waitlistPublicResult] = await Promise.all([
       supabase
         .from("tables")
         .select("*")
         .eq("restaurant_id", restaurantData.id)
         .order("name"),
-      supabase
-        .from("waitlist")
-        .select("*")
-        .eq("restaurant_id", restaurantData.id)
-        .eq("status", "waiting")
-        .order("created_at", { ascending: true }),
+      supabase.rpc("get_restaurant_waitlist_count", { _restaurant_id: restaurantData.id }),
+      supabase.rpc("get_restaurant_waitlist_public", { _restaurant_id: restaurantData.id }),
     ]);
 
     if (tablesResult.error) {
@@ -50,8 +53,12 @@ export function usePublicTables(slug: string) {
       setTables(tablesResult.data as RestaurantTable[]);
     }
 
-    if (!waitlistResult.error) {
-      setWaitlist(waitlistResult.data as WaitlistEntry[]);
+    if (!waitlistCountResult.error) {
+      setWaitlistCount(waitlistCountResult.data ?? 0);
+    }
+
+    if (!waitlistPublicResult.error) {
+      setWaitlistEntries((waitlistPublicResult.data ?? []) as PublicWaitlistEntry[]);
     }
 
     setLoading(false);
@@ -98,5 +105,5 @@ export function usePublicTables(slug: string) {
     };
   }, [restaurant?.id, fetchData]);
 
-  return { tables, waitlist, restaurant, loading, error };
+  return { tables, waitlistCount, waitlistEntries, restaurant, loading, error };
 }
