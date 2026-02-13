@@ -56,6 +56,7 @@ export function EditTableDialog({ open, onOpenChange, table, onEdit }: EditTable
               placeholder="Ex: Mesa 01, Área Externa 1..."
               value={name}
               onChange={(e) => setName(e.target.value)}
+              maxLength={50}
               autoFocus
             />
           </div>

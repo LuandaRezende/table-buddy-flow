@@ -44,6 +44,7 @@ export function SetupRestaurantDialog({ open, onSetup }: SetupRestaurantDialogPr
               placeholder="Ex: Restaurante Sabor & Arte"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              maxLength={100}
               autoFocus
             />
           </div>

@@ -79,6 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, restaurantName: string) => {
+    const trimmedName = restaurantName.trim();
+    if (!trimmedName || trimmedName.length > 100) {
+      return { error: new Error("Nome do restaurante deve ter entre 1 e 100 caracteres.") };
+    }
+
     // Create user
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
@@ -93,14 +98,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Create restaurant
-    const slug = restaurantName
+    const slug = trimmedName
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
 
     const { data: restaurantData, error: restaurantError } = await supabase
       .from("restaurants")
-      .insert({ name: restaurantName, slug: `${slug}-${Date.now()}` })
+      .insert({ name: trimmedName, slug: `${slug}-${Date.now()}` })
       .select()
       .single();
 
@@ -129,15 +134,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setupRestaurant = async (restaurantName: string): Promise<boolean> => {
     if (!user) return false;
 
+    const trimmedName = restaurantName.trim();
+    if (!trimmedName || trimmedName.length > 100) return false;
+
     // Create restaurant
-    const slug = restaurantName
+    const slug = trimmedName
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
 
     const { data: restaurantData, error: restaurantError } = await supabase
       .from("restaurants")
-      .insert({ name: restaurantName, slug: `${slug}-${Date.now()}` })
+      .insert({ name: trimmedName, slug: `${slug}-${Date.now()}` })
       .select()
       .single();
 

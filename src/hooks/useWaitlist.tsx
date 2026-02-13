@@ -63,9 +63,19 @@ export function useWaitlist() {
   const addToWaitlist = async (customerName: string, partySize: number = 1) => {
     if (!restaurantId) return false;
 
+    const trimmedName = customerName.trim();
+    if (!trimmedName || trimmedName.length > 100) {
+      toast({ title: "Nome inválido", description: "Nome deve ter entre 1 e 100 caracteres.", variant: "destructive" });
+      return false;
+    }
+    if (partySize < 1 || partySize > 50 || !Number.isInteger(partySize)) {
+      toast({ title: "Tamanho inválido", description: "Grupo deve ter entre 1 e 50 pessoas.", variant: "destructive" });
+      return false;
+    }
+
     const { error } = await supabase.from("waitlist").insert({
       restaurant_id: restaurantId,
-      customer_name: customerName,
+      customer_name: trimmedName,
       party_size: partySize,
     });
 
@@ -79,9 +89,19 @@ export function useWaitlist() {
   };
 
   const updateWaitlistEntry = async (entryId: string, customerName: string, partySize: number) => {
+    const trimmedName = customerName.trim();
+    if (!trimmedName || trimmedName.length > 100) {
+      toast({ title: "Nome inválido", description: "Nome deve ter entre 1 e 100 caracteres.", variant: "destructive" });
+      return false;
+    }
+    if (partySize < 1 || partySize > 50 || !Number.isInteger(partySize)) {
+      toast({ title: "Tamanho inválido", description: "Grupo deve ter entre 1 e 50 pessoas.", variant: "destructive" });
+      return false;
+    }
+
     const { error } = await supabase
       .from("waitlist")
-      .update({ customer_name: customerName, party_size: partySize })
+      .update({ customer_name: trimmedName, party_size: partySize })
       .eq("id", entryId);
 
     if (error) {

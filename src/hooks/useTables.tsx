@@ -86,9 +86,19 @@ export function useTables() {
   const createTable = async (name: string, capacity: number) => {
     if (!restaurantId) return false;
 
+    const trimmedName = name.trim();
+    if (!trimmedName || trimmedName.length > 50) {
+      toast({ title: "Nome inválido", description: "Nome da mesa deve ter entre 1 e 50 caracteres.", variant: "destructive" });
+      return false;
+    }
+    if (capacity < 1 || capacity > 100 || !Number.isInteger(capacity)) {
+      toast({ title: "Capacidade inválida", description: "Capacidade deve ser entre 1 e 100.", variant: "destructive" });
+      return false;
+    }
+
     const { error } = await supabase.from("tables").insert({
       restaurant_id: restaurantId,
-      name,
+      name: trimmedName,
       capacity,
     });
 
@@ -101,9 +111,19 @@ export function useTables() {
   };
 
   const updateTable = async (tableId: string, name: string, capacity: number) => {
+    const trimmedName = name.trim();
+    if (!trimmedName || trimmedName.length > 50) {
+      toast({ title: "Nome inválido", description: "Nome da mesa deve ter entre 1 e 50 caracteres.", variant: "destructive" });
+      return false;
+    }
+    if (capacity < 1 || capacity > 100 || !Number.isInteger(capacity)) {
+      toast({ title: "Capacidade inválida", description: "Capacidade deve ser entre 1 e 100.", variant: "destructive" });
+      return false;
+    }
+
     const { error } = await supabase
       .from("tables")
-      .update({ name, capacity })
+      .update({ name: trimmedName, capacity })
       .eq("id", tableId);
 
     if (error) {
