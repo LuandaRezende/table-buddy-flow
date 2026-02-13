@@ -49,6 +49,7 @@ export function AddToWaitlistDialog({ open, onOpenChange, onAdd }: AddToWaitlist
               placeholder="Ex: João, Mesa #15, Reserva Silva..."
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
+              maxLength={100}
               autoFocus
             />
           </div>

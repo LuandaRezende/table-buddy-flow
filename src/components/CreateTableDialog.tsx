@@ -49,6 +49,7 @@ export function CreateTableDialog({ open, onOpenChange, onCreate }: CreateTableD
               placeholder="Ex: Mesa 01, Área Externa 1..."
               value={name}
               onChange={(e) => setName(e.target.value)}
+              maxLength={50}
               autoFocus
             />
           </div>
