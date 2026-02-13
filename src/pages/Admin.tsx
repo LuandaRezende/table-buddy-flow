@@ -68,6 +68,24 @@ export default function Admin() {
     return success;
   };
 
+  const handleSeatFromWaitlist = async (tableId: string, entryId: string) => {
+    const entry = waitlist.find(e => e.id === entryId);
+    if (!entry) return false;
+
+    const seatSuccess = await seatCustomer(entryId, tableId);
+    if (seatSuccess) {
+      const success = await updateTableStatus(tableId, "occupied", entry.customer_name);
+      if (success) {
+        toast({
+          title: "Cliente alocado da fila!",
+          description: `${entry.customer_name} (${entry.party_size} pessoas) foi alocado à ${selectedTable?.name}.`,
+        });
+      }
+      return success;
+    }
+    return false;
+  };
+
   const handleFreeTable = async (table: RestaurantTable) => {
     const success = await updateTableStatus(table.id, "free");
     
@@ -268,7 +286,9 @@ export default function Admin() {
         open={occupyDialogOpen}
         onOpenChange={setOccupyDialogOpen}
         table={selectedTable}
+        waitlist={waitlist}
         onOccupy={handleConfirmOccupy}
+        onSeatFromWaitlist={handleSeatFromWaitlist}
       />
       <CreateTableDialog
         open={createTableOpen}
