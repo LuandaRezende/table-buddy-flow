@@ -72,7 +72,8 @@ export default function Admin() {
     const success = await updateTableStatus(table.id, "free");
     
     if (success) {
-      const nextInLine = getNextInLine();
+      // Find the first person in line whose party fits the table capacity
+      const nextInLine = waitlist.find(entry => entry.party_size <= table.capacity) || null;
       
       if (nextInLine) {
         const seatSuccess = await seatCustomer(nextInLine.id, table.id);
@@ -80,7 +81,7 @@ export default function Admin() {
           await updateTableStatus(table.id, "occupied", nextInLine.customer_name);
           toast({
             title: "Cliente alocado automaticamente!",
-            description: `${nextInLine.customer_name} foi alocado à ${table.name}.`,
+            description: `${nextInLine.customer_name} (${nextInLine.party_size} pessoas) foi alocado à ${table.name} (${table.capacity} lugares).`,
           });
         }
       } else {
