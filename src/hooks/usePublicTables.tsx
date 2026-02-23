@@ -15,8 +15,14 @@ export function usePublicTables(slug: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const validateSlug = (slug: string): boolean => {
+    if (!slug || slug.length > 150) return false;
+    return /^[a-z0-9-_]+$/i.test(slug);
+  };
+
   const fetchData = useCallback(async () => {
-    if (!slug) {
+    if (!slug || !validateSlug(slug)) {
+      if (slug) setError("Restaurante não encontrado");
       setLoading(false);
       return;
     }
