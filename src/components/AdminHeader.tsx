@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { LogOut, Copy, ExternalLink } from "lucide-react";
+import { SelfServiceToggle } from "@/components/SelfServiceToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -54,6 +55,7 @@ export function AdminHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <SelfServiceToggle />
           {publicUrl && (
             <>
               <Button

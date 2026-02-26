@@ -3,13 +3,16 @@ import { useParams } from "react-router-dom";
 import { usePublicTables } from "@/hooks/usePublicTables";
 import { TableCard } from "@/components/TableCard";
 import { WaitlistPublicModal } from "@/components/WaitlistPublicModal";
-import { Loader2, Utensils, AlertCircle, Users } from "lucide-react";
+import { PublicAddToWaitlistDialog } from "@/components/PublicAddToWaitlistDialog";
+import { Loader2, Utensils, AlertCircle, Users, UserPlus } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
   const { tables, waitlistCount, waitlistEntries, restaurant, loading, error } = usePublicTables(slug || "");
   const [showWaitlist, setShowWaitlist] = useState(false);
+  const [showAddToWaitlist, setShowAddToWaitlist] = useState(false);
 
   if (loading) {
     return (
@@ -98,6 +101,16 @@ export default function PublicView() {
             <span className="text-muted-foreground">Ocupada</span>
           </div>
         </div>
+
+        {/* Self-service button */}
+        {restaurant.self_service_waitlist && (
+          <div className="mt-6 flex justify-center">
+            <Button size="lg" onClick={() => setShowAddToWaitlist(true)} className="gap-2">
+              <UserPlus className="h-5 w-5" />
+              Entrar na Fila
+            </Button>
+          </div>
+        )}
       </main>
 
       {/* Waitlist Modal */}
@@ -106,6 +119,15 @@ export default function PublicView() {
         onOpenChange={setShowWaitlist}
         waitlistEntries={waitlistEntries}
       />
+
+      {/* Self-add dialog */}
+      {restaurant.self_service_waitlist && (
+        <PublicAddToWaitlistDialog
+          open={showAddToWaitlist}
+          onOpenChange={setShowAddToWaitlist}
+          restaurantId={restaurant.id}
+        />
+      )}
     </div>
   );
 }

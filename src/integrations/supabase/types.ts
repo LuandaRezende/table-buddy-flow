@@ -75,6 +75,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          self_service_waitlist: boolean
           slug: string
           updated_at: string
         }
@@ -82,6 +83,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          self_service_waitlist?: boolean
           slug: string
           updated_at?: string
         }
@@ -89,6 +91,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          self_service_waitlist?: boolean
           slug?: string
           updated_at?: string
         }
@@ -140,6 +143,7 @@ export type Database = {
       }
       waitlist: {
         Row: {
+          access_token: string | null
           created_at: string
           customer_name: string
           id: string
@@ -150,6 +154,7 @@ export type Database = {
           table_id: string | null
         }
         Insert: {
+          access_token?: string | null
           created_at?: string
           customer_name: string
           id?: string
@@ -160,6 +165,7 @@ export type Database = {
           table_id?: string | null
         }
         Update: {
+          access_token?: string | null
           created_at?: string
           customer_name?: string
           id?: string
@@ -214,6 +220,14 @@ export type Database = {
       }
       is_restaurant_admin: {
         Args: { _restaurant_id: string }
+        Returns: boolean
+      }
+      is_self_service_enabled: {
+        Args: { _restaurant_id: string }
+        Returns: boolean
+      }
+      self_remove_from_waitlist: {
+        Args: { _access_token: string; _entry_id: string }
         Returns: boolean
       }
     }
