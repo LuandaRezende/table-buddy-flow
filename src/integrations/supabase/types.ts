@@ -226,6 +226,15 @@ export type Database = {
         Args: { _restaurant_id: string }
         Returns: boolean
       }
+      self_add_to_waitlist: {
+        Args: {
+          _access_token: string
+          _customer_name: string
+          _party_size: number
+          _restaurant_id: string
+        }
+        Returns: string
+      }
       self_remove_from_waitlist: {
         Args: { _access_token: string; _entry_id: string }
         Returns: boolean

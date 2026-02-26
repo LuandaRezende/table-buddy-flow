@@ -32,16 +32,12 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId }: 
 
     const accessToken = crypto.randomUUID();
 
-    const { data, error } = await supabase
-      .from("waitlist")
-      .insert({
-        restaurant_id: restaurantId,
-        customer_name: trimmedName,
-        party_size: size,
-        access_token: accessToken,
-      })
-      .select("id")
-      .single();
+    const { data, error } = await supabase.rpc("self_add_to_waitlist", {
+      _restaurant_id: restaurantId,
+      _customer_name: trimmedName,
+      _party_size: size,
+      _access_token: accessToken,
+    });
 
     setLoading(false);
 
@@ -50,10 +46,9 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId }: 
       return;
     }
 
-    setResult({ entryId: data.id, accessToken });
-    // Save token to localStorage
-    const tokenKey = `waitlist_token_${data.id}`;
-    localStorage.setItem(tokenKey, accessToken);
+    const entryId = data as string;
+    setResult({ entryId, accessToken });
+    localStorage.setItem(`waitlist_token_${entryId}`, accessToken);
 
     toast({ title: "Você está na fila!", description: `${trimmedName}, aguarde sua vez.` });
   };
