@@ -10,6 +10,7 @@ export interface Restaurant {
   id: string;
   name: string;
   slug: string;
+  self_service_waitlist: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -35,6 +36,7 @@ export interface WaitlistEntry {
   created_at: string;
   seated_at: string | null;
   table_id: string | null;
+  access_token: string | null;
 }
 
 export interface Profile {
