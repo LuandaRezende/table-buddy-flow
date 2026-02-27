@@ -11,9 +11,10 @@ interface PublicAddToWaitlistDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   restaurantId: string;
+  onAdded?: () => void;
 }
 
-export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId }: PublicAddToWaitlistDialogProps) {
+export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, onAdded }: PublicAddToWaitlistDialogProps) {
   const { toast } = useToast();
   const [customerName, setCustomerName] = useState("");
   const [partySize, setPartySize] = useState("2");
@@ -51,6 +52,7 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId }: 
     localStorage.setItem(`waitlist_token_${entryId}`, accessToken);
 
     toast({ title: "Você está na fila!", description: `${trimmedName}, aguarde sua vez.` });
+    onAdded?.();
   };
 
   const handleRemoveSelf = async () => {

@@ -17,12 +17,14 @@ interface WaitlistPublicModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   waitlistEntries: PublicWaitlistEntry[];
+  onRemoved?: () => void;
 }
 
 export function WaitlistPublicModal({
   open,
   onOpenChange,
   waitlistEntries,
+  onRemoved,
 }: WaitlistPublicModalProps) {
   const { toast } = useToast();
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -51,6 +53,7 @@ export function WaitlistPublicModal({
 
     localStorage.removeItem(`waitlist_token_${entry.entry_id}`);
     toast({ title: "Removido da fila", description: "Você saiu da lista de espera." });
+    onRemoved?.();
   };
 
   return (

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
-  const { tables, waitlistCount, waitlistEntries, restaurant, loading, error } = usePublicTables(slug || "");
+  const { tables, waitlistCount, waitlistEntries, restaurant, loading, error, refetch } = usePublicTables(slug || "");
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [showAddToWaitlist, setShowAddToWaitlist] = useState(false);
 
@@ -118,6 +118,7 @@ export default function PublicView() {
         open={showWaitlist}
         onOpenChange={setShowWaitlist}
         waitlistEntries={waitlistEntries}
+        onRemoved={refetch}
       />
 
       {/* Self-add dialog */}
@@ -126,6 +127,7 @@ export default function PublicView() {
           open={showAddToWaitlist}
           onOpenChange={setShowAddToWaitlist}
           restaurantId={restaurant.id}
+          onAdded={refetch}
         />
       )}
     </div>
