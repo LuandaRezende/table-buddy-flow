@@ -5,6 +5,8 @@ export interface PublicWaitlistEntry {
   entry_position: number;
   entry_party_size: number;
   entry_created_at: string;
+  entry_customer_name: string;
+  entry_id: string;
 }
 
 export function usePublicTables(slug: string) {
