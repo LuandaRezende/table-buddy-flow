@@ -113,5 +113,5 @@ export function usePublicTables(slug: string) {
     };
   }, [restaurant?.id, fetchData]);
 
-  return { tables, waitlistCount, waitlistEntries, restaurant, loading, error };
+  return { tables, waitlistCount, waitlistEntries, restaurant, loading, error, refetch: fetchData };
 }
