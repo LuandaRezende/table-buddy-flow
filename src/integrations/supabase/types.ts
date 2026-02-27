@@ -209,6 +209,8 @@ export type Database = {
         Args: { _restaurant_id: string }
         Returns: {
           entry_created_at: string
+          entry_customer_name: string
+          entry_id: string
           entry_party_size: number
           entry_position: number
         }[]
