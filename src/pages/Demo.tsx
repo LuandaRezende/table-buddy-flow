@@ -81,12 +81,7 @@ export default function Demo() {
             </div>
             <span className="font-bold text-lg">Mesa Manager</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Button asChild size="sm">
-              <Link to="/login">Entrar</Link>
-            </Button>
-          </div>
+          <ThemeToggle />
         </div>
       </nav>
 
