@@ -202,13 +202,14 @@ export default function Demo() {
               Pronto para organizar seu restaurante?
             </h2>
             <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-              Crie sua conta gratuitamente e comece a gerenciar suas mesas agora mesmo.
+              Quer saber mais? Entre em contato com a gente.
             </p>
-            <Button asChild size="lg" className="gap-2">
-              <Link to="/login">
-                Criar conta grátis <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            <a
+              href="mailto:rezende-srs@hotmail.com"
+              className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors text-lg font-medium"
+            >
+              Fale conosco
+            </a>
           </div>
         </div>
       </section>
