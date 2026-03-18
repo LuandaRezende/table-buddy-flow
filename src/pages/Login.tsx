@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Utensils } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Link } from "react-router-dom";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -158,9 +159,17 @@ export default function Login() {
           </Tabs>
         </Card>
 
-        <p className="text-center text-xs text-muted-foreground mt-6">
-          Sistema de gerenciamento de mesas para restaurantes
-        </p>
+        <div className="text-center mt-6 space-y-2">
+          <Link
+            to="/demo"
+            className="text-sm text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+          >
+            Demonstração do projeto
+          </Link>
+          <p className="text-xs text-muted-foreground">
+            Sistema de gerenciamento de mesas para restaurantes
+          </p>
+        </div>
       </div>
     </div>
   );
