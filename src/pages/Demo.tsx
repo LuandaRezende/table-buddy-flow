@@ -107,12 +107,7 @@ export default function Demo() {
             O Mesa Manager ajuda restaurantes a controlar mesas, fila de espera e
             atendimento — tudo em tempo real, direto do celular.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-in">
-            <Button asChild size="lg" className="gap-2">
-              <Link to="/login">
-                Começar agora <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+          <div className="flex items-center justify-center animate-fade-in">
             <Button asChild variant="outline" size="lg">
               <a href="#funcionalidades">Ver funcionalidades</a>
             </Button>
