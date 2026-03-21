@@ -215,13 +215,43 @@ export default function Demo() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-8">
-        <div className="mx-auto max-w-5xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Utensils className="h-4 w-4 text-primary" />
-            <span>Mesa Manager</span>
+      <footer className="border-t bg-muted/30 py-10">
+        <div className="mx-auto max-w-5xl px-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex flex-col items-center md:items-start gap-2">
+              <div className="flex items-center gap-2">
+                <Utensils className="h-5 w-5 text-primary" />
+                <span className="text-lg font-bold tracking-widest uppercase text-foreground">
+                  Z4 Tecnologia
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Soluções inteligentes para gestão de restaurantes
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center md:items-end gap-2">
+              <a
+                href="https://wa.me/5535988183184?text=Ol%C3%A1%2C%20vi%20a%20demonstra%C3%A7%C3%A3o%20do%20sistema%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+              >
+                <Smartphone className="h-4 w-4 text-primary" />
+                WhatsApp: (35) 98818-3184
+              </a>
+              <a
+                href="mailto:rezende-srs@hotmail.com"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
+                rezende-srs@hotmail.com
+              </a>
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} Mesa Manager. Todos os direitos reservados.</p>
+
+          <div className="mt-6 border-t pt-4 text-center text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Z4 Tecnologia. Todos os direitos reservados.
+          </div>
         </div>
       </footer>
     </div>
