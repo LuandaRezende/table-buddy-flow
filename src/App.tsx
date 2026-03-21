@@ -33,9 +33,6 @@ const App = () => (
             </Routes>
           </AuthProvider>
         </BrowserRouter>
-        <div className="fixed bottom-4 right-4 z-50 text-sm font-bold uppercase tracking-widest text-muted-foreground">
-          Z4 TECNOLOGIA
-        </div>
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>
