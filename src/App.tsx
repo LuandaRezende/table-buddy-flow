@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
-import WhatsAppButton from "./components/WhatsAppButton";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
@@ -34,7 +33,9 @@ const App = () => (
             </Routes>
           </AuthProvider>
         </BrowserRouter>
-        <WhatsAppButton />
+        <div className="fixed bottom-4 right-4 z-50 text-sm font-bold uppercase tracking-widest text-muted-foreground">
+          Z4 TECNOLOGIA
+        </div>
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>
