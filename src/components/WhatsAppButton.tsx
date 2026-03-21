@@ -6,9 +6,11 @@ const WhatsAppButton = () => {
   return (
     <a
       href={url}
-      target="_blank"
+      target="_top"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg hover:scale-110 transition"
+      title="Fale conosco no WhatsApp"
+      aria-label="Fale conosco no WhatsApp"
+      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg transition hover:scale-110"
     >
       <img
         src="https://cdn-icons-png.flaticon.com/512/733/733585.png"
