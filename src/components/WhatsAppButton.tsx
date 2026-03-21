@@ -5,8 +5,8 @@ const WhatsAppButton = () => {
   const abrirWhatsApp = () => {
     const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
     
-    // REDIRECIONA na mesma aba (sem window.open)
-    window.location.href = url;
+    // Abre em nova aba para evitar bloqueio de iframe
+    window.open(url, "_blank");
   };
 
   return (
