@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Utensils } from "lucide-react";
+import { Table2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Link } from "react-router-dom";
 
@@ -65,12 +65,17 @@ export default function Login() {
       </div>
       <div className="w-full max-w-md">
         {/* Logo */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="h-16 w-16 rounded-2xl bg-primary flex items-center justify-center mb-4">
-            <Utensils className="h-8 w-8 text-primary-foreground" />
+        <div className="flex flex-col items-center mb-10 mt-4">
+          <div className="h-16 w-16 rounded-3xl bg-gradient-to-br from-primary to-primary/80 shadow-xl shadow-primary/20 flex items-center justify-center mb-5 transform transition-transform hover:scale-105">
+            <Table2 className="h-8 w-8 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Mesa Manager</h1>
-          <p className="text-muted-foreground text-center mt-1">
+          <div className="flex flex-col items-center">
+            <h1 className="text-4xl font-black text-foreground tracking-tight leading-none">Servefy</h1>
+            <p className="text-[11px] font-bold text-primary tracking-[0.2em] uppercase mt-1.5 mb-1">
+              Gestão Inteligente
+            </p>
+          </div>
+          <p className="text-muted-foreground text-sm text-center mt-2 font-medium">
             Gerencie as mesas do seu restaurante
           </p>
         </div>

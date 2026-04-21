@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 export { supabase };
 
 // Type helpers
-export type TableStatus = "free" | "occupied";
+export type TableStatus = "free" | "occupied" | "reserved";
 export type WaitlistStatus = "waiting" | "seated" | "cancelled";
 
 export interface Restaurant {

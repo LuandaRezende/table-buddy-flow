@@ -4,7 +4,7 @@ import { usePublicTables } from "@/hooks/usePublicTables";
 import { TableCard } from "@/components/TableCard";
 import { WaitlistPublicModal } from "@/components/WaitlistPublicModal";
 import { PublicAddToWaitlistDialog } from "@/components/PublicAddToWaitlistDialog";
-import { Loader2, Utensils, AlertCircle, Users, UserPlus } from "lucide-react";
+import { Loader2, Table2, AlertCircle, Users, UserPlus } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 
@@ -45,7 +45,7 @@ export default function PublicView() {
         <div className="container py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-              <Utensils className="h-5 w-5 text-primary-foreground" />
+              <Table2 className="h-5 w-5 text-primary-foreground" />
             </div>
             <div>
               <h1 className="font-semibold text-foreground leading-tight">{restaurant.name}</h1>
@@ -79,7 +79,7 @@ export default function PublicView() {
         {/* Tables grid */}
         {tables.length === 0 ? (
           <div className="text-center py-12">
-            <Utensils className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+            <Table2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
             <p className="text-muted-foreground">Nenhuma mesa cadastrada</p>
           </div>
         ) : (
