@@ -44,8 +44,8 @@ export default function PublicView() {
       <header className="sticky top-0 z-50 bg-card border-b border-border">
         <div className="container py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-              <Table2 className="h-5 w-5 text-primary-foreground" />
+            <div className="h-10 w-10 relative flex items-center justify-center">
+              <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain drop-shadow-sm" />
             </div>
             <div>
               <h1 className="font-semibold text-foreground leading-tight">{restaurant.name}</h1>

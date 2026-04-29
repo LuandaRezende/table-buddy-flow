@@ -80,7 +80,7 @@ const testimonials = [
     name: "Carlos Eduardo",
     role: "Proprietário",
     restaurant: "Cantina da Mama",
-    content: "O Servefy revolucionou nosso atendimento aos finais de semana. A fila de espera no celular dos clientes acabou com a aglomeração na porta do restaurante e melhorou muito a experiência.",
+    content: "O Cervefy revolucionou nosso atendimento aos finais de semana. A fila de espera no celular dos clientes acabou com a aglomeração na porta do restaurante e melhorou muito a experiência.",
     rating: 5,
   },
   {
@@ -155,11 +155,11 @@ export default function Demo() {
       <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/40 bg-background/60 backdrop-blur-xl transition-all">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform duration-300">
-              <Table2 className="h-5 w-5 text-primary-foreground" />
+            <div className="h-[150px] w-[150px] relative flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+              <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain drop-shadow-md" />
             </div>
             <div className="hidden sm:flex flex-col">
-              <span className="font-black text-xl tracking-tight leading-none text-foreground mt-0.5">Servefy</span>
+              <span className="font-black text-xl tracking-tight leading-none text-foreground mt-0.5">Cervefy</span>
               <span className="text-[10px] font-bold text-primary tracking-widest uppercase mt-0.5">Gestão de Mesas</span>
             </div>
           </Link>
@@ -177,9 +177,9 @@ export default function Demo() {
         {/* Background glow effects */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[500px] bg-primary/10 blur-[100px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/4 right-0 w-[30vw] h-[30vw] min-w-[300px] bg-accent/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-        
+
         <div className="mx-auto max-w-6xl px-4 text-center relative z-10">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
@@ -188,8 +188,8 @@ export default function Demo() {
             <Smartphone className="h-4 w-4" />
             <span>Mobile-first · Tempo real</span>
           </motion.div>
-          
-          <motion.h1 
+
+          <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
@@ -200,17 +200,17 @@ export default function Demo() {
               sem complicação
             </span>
           </motion.h1>
-          
-          <motion.p 
+
+          <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mx-auto max-w-2xl text-lg md:text-xl text-muted-foreground mb-10 leading-relaxed font-medium"
           >
-            O Servefy ajuda restaurantes a controlar mesas, fila de espera e atendimento — tudo instantaneamente e direto do celular.
+            O Cervefy ajuda restaurantes a controlar mesas, fila de espera e atendimento — tudo instantaneamente e direto do celular.
           </motion.p>
-          
-          <motion.div 
+
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
@@ -229,7 +229,7 @@ export default function Demo() {
           </motion.div>
 
           {/* Device Mockup Graphic */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5, type: "spring", stiffness: 100 }}
@@ -237,10 +237,10 @@ export default function Demo() {
           >
             <div className="rounded-2xl md:rounded-[2.5rem] border border-border/50 bg-card/40 backdrop-blur-2xl p-2 md:p-4 shadow-2xl relative overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-              
-              <img 
-                src="/print-sistema.png" 
-                alt="" 
+
+              <img
+                src="/print-sistema.png"
+                alt=""
                 className="rounded-xl md:rounded-3xl w-full h-auto object-cover border border-border/50 shadow-inner"
               />
             </div>
@@ -260,8 +260,8 @@ export default function Demo() {
               Desenhamos cadar detalhe para que seu time foque no que realmente importa: atender bem os seus clientes.
             </p>
           </div>
-          
-          <motion.div 
+
+          <motion.div
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
@@ -300,13 +300,13 @@ export default function Demo() {
               A curva de aprendizado é praticamente zero. É só logar e usar.
             </p>
           </div>
-          
+
           <div className="grid gap-12 md:gap-8 md:grid-cols-3 relative">
             {/* Connecting line for desktop */}
             <div className="hidden md:block absolute top-12 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-primary/20 via-primary/50 to-primary/20 -z-10" />
-            
+
             {steps.map((s, i) => (
-              <motion.div 
+              <motion.div
                 key={s.number}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -335,7 +335,7 @@ export default function Demo() {
       <section className="py-24 relative overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -348,7 +348,7 @@ export default function Demo() {
               <p className="text-lg text-muted-foreground mb-8">
                 Despedimos do papel, da caneta e das planilhas complicadas. Bem-vindo à gestão do futuro, onde a experiência mobile é primária.
               </p>
-              
+
               <div className="grid gap-4 sm:grid-cols-2">
                 {benefits.map((b, i) => (
                   <div key={b} className="flex items-center gap-3">
@@ -360,8 +360,8 @@ export default function Demo() {
                 ))}
               </div>
             </motion.div>
-            
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -379,16 +379,16 @@ export default function Demo() {
                     </div>
                     {/* Simulated Table items */}
                     <div className="px-6 flex flex-col gap-3">
-                       {[1,2,3].map((item) => (
-                          <div key={item} className="w-full h-16 rounded-2xl bg-muted/40 flex items-center p-3 gap-3 border border-border/20 group-hover:border-border/50 transition-colors">
-                            <div className="h-10 w-10 rounded-xl bg-background shadow-sm flex items-center justify-center text-xs font-bold text-muted-foreground">T{item}</div>
-                            <div className="flex flex-col gap-2 flex-grow">
-                              <div className="h-3 w-1/2 bg-foreground/10 rounded-full" />
-                              <div className="h-2 w-1/3 bg-foreground/5 rounded-full" />
-                            </div>
-                            <div className={`h-4 w-4 rounded-full ${item === 2 ? 'bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-green-500/80 shadow-[0_0_8px_rgba(34,197,94,0.5)]'}`} />
+                      {[1, 2, 3].map((item) => (
+                        <div key={item} className="w-full h-16 rounded-2xl bg-muted/40 flex items-center p-3 gap-3 border border-border/20 group-hover:border-border/50 transition-colors">
+                          <div className="h-10 w-10 rounded-xl bg-background shadow-sm flex items-center justify-center text-xs font-bold text-muted-foreground">T{item}</div>
+                          <div className="flex flex-col gap-2 flex-grow">
+                            <div className="h-3 w-1/2 bg-foreground/10 rounded-full" />
+                            <div className="h-2 w-1/3 bg-foreground/5 rounded-full" />
                           </div>
-                       ))}
+                          <div className={`h-4 w-4 rounded-full ${item === 2 ? 'bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-green-500/80 shadow-[0_0_8px_rgba(34,197,94,0.5)]'}`} />
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -407,13 +407,13 @@ export default function Demo() {
               O que dizem os restaurantes
             </h3>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Descubra como o Servefy, gestão inteligente e serviço rápido, tem ajudado estabelecimentos a elevar a experiência dos clientes.
+              Descubra como o Cervefy, gestão inteligente e serviço rápido, tem ajudado estabelecimentos a elevar a experiência dos clientes.
             </p>
           </div>
 
           <div className="grid gap-6 md:gap-8 md:grid-cols-3">
             {testimonials.map((t, i) => (
-              <motion.div 
+              <motion.div
                 key={t.name}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -476,7 +476,7 @@ export default function Demo() {
 
                 <Card className={`h-full flex flex-col relative overflow-hidden transition-all duration-300 ${plan.popular ? 'border-primary shadow-xl shadow-primary/10 md:-my-4 scale-100 md:scale-105 z-10 bg-background' : 'border-border/50 bg-card/60 backdrop-blur-sm'}`}>
                   {plan.popular && (
-                      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
+                    <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
                   )}
                   <CardContent className="p-8 flex flex-col h-full">
                     <div className="mb-6">
@@ -504,14 +504,14 @@ export default function Demo() {
                         </li>
                       ))}
                     </ul>
-                    <Button 
-                      asChild 
-                      size="lg" 
+                    <Button
+                      asChild
+                      size="lg"
                       className={`w-full rounded-full transition-transform hover:scale-105 ${plan.popular ? 'shadow-lg shadow-primary/25' : 'bg-sky-400 hover:bg-sky-500 text-white hover:text-white border-0'}`}
                       variant={plan.popular ? "default" : "outline"}
                     >
                       <a href="https://wa.me/5535988183184?text=Ol%C3%A1%2C%20tenho%20interesse%20em%20assinar%20o%20Mesa%20Manager!" target="_blank" rel="noopener noreferrer">
-                         {plan.buttonText}
+                        {plan.buttonText}
                       </a>
                     </Button>
                   </CardContent>
@@ -525,7 +525,7 @@ export default function Demo() {
       {/* CTA */}
       <section className="py-24 relative overflow-hidden">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 relative z-10 text-center">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -534,7 +534,7 @@ export default function Demo() {
           >
             {/* Hover glow inside CTA */}
             <div className="absolute inset-x-0 top-0 h-[200px] bg-primary/20 blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-            
+
             <Clock className="mx-auto h-12 w-12 text-primary mb-6" />
             <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-6">
               Pronto para evoluir o seu restaurante?
@@ -542,9 +542,9 @@ export default function Demo() {
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
               Acesse nosso sistema ou entre em contato direto para começar.
             </p>
-            
+
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-               <Button asChild size="lg" className="h-14 px-8 rounded-full text-base font-semibold shadow-xl shadow-primary/20 w-full sm:w-auto transform hover:scale-105 transition-transform duration-300">
+              <Button asChild size="lg" className="h-14 px-8 rounded-full text-base font-semibold shadow-xl shadow-primary/20 w-full sm:w-auto transform hover:scale-105 transition-transform duration-300">
                 <Link to="/">
                   Acessar Plataforma
                 </Link>
@@ -565,12 +565,12 @@ export default function Demo() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex flex-col items-center md:items-start gap-2">
               <Link to="/" className="flex items-center gap-3 group">
-                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <Table2 className="h-4 w-4 text-primary" />
+                <div className="h-8 w-8 relative flex items-center justify-center transition-transform group-hover:scale-105">
+                  <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain drop-shadow-sm" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-lg font-bold tracking-tight text-foreground leading-none mt-0.5">
-                    Servefy
+                    Cervefy
                   </span>
                   <span className="text-[9px] font-bold text-primary tracking-wider uppercase mt-0.5">Gestão de Mesas</span>
                 </div>
@@ -606,7 +606,7 @@ export default function Demo() {
           </div>
 
           <div className="mt-10 border-t border-border/40 pt-6 text-center text-sm font-medium text-muted-foreground flex flex-col items-center gap-2">
-            © {new Date().getFullYear()} Z4 Tecnologia. Todos os direitos reservados.
+            © {new Date().getFullYear()} Cervefy. Todos os direitos reservados.
             <div className="text-xs text-muted-foreground/60 flex items-center gap-1">
               Desenvolvido com carinho para o seu negócio <Table2 className="h-3 w-3 inline" />
             </div>
