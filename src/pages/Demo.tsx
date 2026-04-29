@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { motion } from "framer-motion";
+import { useTheme } from "@/hooks/useTheme";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Table2,
   LayoutGrid,
@@ -134,6 +135,8 @@ const pricingPlans = [
 ];
 
 export default function Demo() {
+  const { theme } = useTheme();
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -368,30 +371,31 @@ export default function Demo() {
               transition={{ duration: 0.6 }}
               className="relative"
             >
-              <div className="aspect-square md:aspect-auto md:h-[500px] w-full bg-gradient-to-tr from-primary/20 via-primary/5 to-accent/20 rounded-[3rem] p-8 md:p-12 relative overflow-hidden flex items-center justify-center shadow-2xl border border-white/10">
+              <div className="aspect-square w-full bg-gradient-to-tr from-primary/20 via-primary/5 to-accent/20 rounded-[3rem] p-4 md:p-8 relative overflow-hidden flex items-center justify-center shadow-2xl border border-white/10 group">
                 <div className="absolute inset-0 bg-grid-white/5 opacity-20" />
-                <div className="relative z-10 w-full max-w-sm rounded-[2rem] border-4 border-border/20 bg-background/80 backdrop-blur-2xl shadow-2xl overflow-hidden shadow-primary/20 group hover:scale-[1.02] transition-transform duration-500">
-                  <div className="h-full flex flex-col pt-6 pb-2">
-                    {/* Simulated App Top Bar */}
-                    <div className="px-6 pb-4 border-b border-border/30 flex justify-between items-center mb-4">
-                      <div className="h-6 w-24 bg-primary/20 rounded-full animate-pulse-soft" />
-                      <div className="h-8 w-8 rounded-full bg-accent/30" />
+                
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={theme}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 1.05 }}
+                    transition={{ duration: 0.4 }}
+                    className="relative z-10 w-full h-full flex items-center justify-center p-2"
+                  >
+                    <div className="relative w-full h-full max-w-2xl aspect-square rounded-[1.5rem] md:rounded-[2.5rem] border-4 border-border/20 bg-background/80 backdrop-blur-2xl shadow-2xl overflow-hidden shadow-primary/20 group-hover:scale-[1.02] transition-transform duration-500">
+                      <img 
+                        src={theme === "dark" ? "/images/link-externo-mesa-dark-mode.png" : "/images/link-externo-mesa-light-mode.png"} 
+                        alt="Visualização do Sistema"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    {/* Simulated Table items */}
-                    <div className="px-6 flex flex-col gap-3">
-                      {[1, 2, 3].map((item) => (
-                        <div key={item} className="w-full h-16 rounded-2xl bg-muted/40 flex items-center p-3 gap-3 border border-border/20 group-hover:border-border/50 transition-colors">
-                          <div className="h-10 w-10 rounded-xl bg-background shadow-sm flex items-center justify-center text-xs font-bold text-muted-foreground">T{item}</div>
-                          <div className="flex flex-col gap-2 flex-grow">
-                            <div className="h-3 w-1/2 bg-foreground/10 rounded-full" />
-                            <div className="h-2 w-1/3 bg-foreground/5 rounded-full" />
-                          </div>
-                          <div className={`h-4 w-4 rounded-full ${item === 2 ? 'bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-green-500/80 shadow-[0_0_8px_rgba(34,197,94,0.5)]'}`} />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Decorative elements */}
+                <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-primary/20 blur-3xl rounded-full" />
+                <div className="absolute -top-4 -left-4 w-32 h-32 bg-accent/20 blur-3xl rounded-full" />
               </div>
             </motion.div>
           </div>
