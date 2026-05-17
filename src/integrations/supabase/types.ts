@@ -97,7 +97,7 @@ export type Database = {
         }
         Relationships: []
       }
-      tables: {
+      table_status: {
         Row: {
           capacity: number
           created_at: string
@@ -106,7 +106,7 @@ export type Database = {
           name: string
           occupied_at: string | null
           restaurant_id: string
-          status: Database["public"]["Enums"]["table_status"]
+          status: Database["public"]["Enums"]["table_availability_status"]
           updated_at: string
         }
         Insert: {
@@ -117,7 +117,7 @@ export type Database = {
           name: string
           occupied_at?: string | null
           restaurant_id: string
-          status?: Database["public"]["Enums"]["table_status"]
+          status?: Database["public"]["Enums"]["table_availability_status"]
           updated_at?: string
         }
         Update: {
@@ -128,7 +128,43 @@ export type Database = {
           name?: string
           occupied_at?: string | null
           restaurant_id?: string
-          status?: Database["public"]["Enums"]["table_status"]
+          status?: Database["public"]["Enums"]["table_availability_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tables: {
+        Row: {
+          capacity: number
+          created_at: string
+          current_customer: string | null
+          id: string
+          name: string
+          occupied_at: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["table_status_legacy"]
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number
+          created_at?: string
+          current_customer?: string | null
+          id?: string
+          name: string
+          occupied_at?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["table_status_legacy"]
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          current_customer?: string | null
+          id?: string
+          name?: string
+          occupied_at?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["table_status_legacy"]
           updated_at?: string
         }
         Relationships: [
@@ -244,7 +280,12 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "staff"
-      table_status: "free" | "occupied"
+      table_availability_status:
+        | "available"
+        | "occupied"
+        | "reserved"
+        | "maintenance"
+      table_status_legacy: "free" | "occupied"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -373,7 +414,13 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "staff"],
-      table_status: ["free", "occupied"],
+      table_availability_status: [
+        "available",
+        "occupied",
+        "reserved",
+        "maintenance",
+      ],
+      table_status_legacy: ["free", "occupied"],
     },
   },
 } as const
