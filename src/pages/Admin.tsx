@@ -15,8 +15,18 @@ import { EditWaitlistDialog } from "@/components/EditWaitlistDialog";
 import { SetupRestaurantDialog } from "@/components/SetupRestaurantDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { RestaurantTable, WaitlistEntry } from "@/lib/supabase";
-import { Plus, Users, LayoutGrid, ListOrdered, Loader2, BookOpen } from "lucide-react";
+import { Plus, Users, LayoutGrid, ListOrdered, Loader2, BookOpen, CalendarClock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Admin() {
@@ -31,6 +41,10 @@ export default function Admin() {
   const [createTableOpen, setCreateTableOpen] = useState(false);
   const [editTableOpen, setEditTableOpen] = useState(false);
   const [editWaitlistOpen, setEditWaitlistOpen] = useState(false);
+  const [deleteTableOpen, setDeleteTableOpen] = useState(false);
+  const [tableToDelete, setTableToDelete] = useState<RestaurantTable | null>(null);
+  const [deleteWaitlistOpen, setDeleteWaitlistOpen] = useState(false);
+  const [waitlistEntryToDelete, setWaitlistEntryToDelete] = useState<WaitlistEntry | null>(null);
   const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
   const [selectedWaitlistEntry, setSelectedWaitlistEntry] = useState<WaitlistEntry | null>(null);
 
@@ -70,7 +84,8 @@ export default function Admin() {
   const handleConfirmOccupy = async (tableId: string, customerName: string) => {
     const success = await updateTableStatus(tableId, "occupied", customerName);
     if (success) {
-      toast({ title: "Mesa ocupada!", description: `${selectedTable?.name} está agora ocupada.` });
+      const tableName = selectedTable?.name || tables.find(t => t.id === tableId)?.name || "Mesa";
+      toast({ title: "Mesa ocupada!", description: `${tableName} está agora ocupada.` });
     }
     return success;
   };
@@ -78,7 +93,8 @@ export default function Admin() {
   const handleConfirmReserve = async (tableId: string, customerName: string) => {
     const success = await updateTableStatus(tableId, "reserved", customerName);
     if (success) {
-      toast({ title: "Mesa Reservada!", description: `${selectedTable?.name} reservada com sucesso.` });
+      const tableName = selectedTable?.name || tables.find(t => t.id === tableId)?.name || "Mesa";
+      toast({ title: "Mesa Reservada!", description: `${tableName} reservada com sucesso.` });
     }
     return success;
   };
@@ -123,15 +139,23 @@ export default function Admin() {
     }
   };
 
-  const handleDeleteTable = async (table: RestaurantTable) => {
+  const handleDeleteTableClick = (table: RestaurantTable) => {
     if (table.status === "occupied" || table.status === "reserved") {
       toast({ title: "Erro", description: "Não é possível excluir uma mesa em uso ou reservada.", variant: "destructive" });
       return;
     }
-    const success = await deleteTable(table.id);
+    setTableToDelete(table);
+    setDeleteTableOpen(true);
+  };
+
+  const confirmDeleteTable = async () => {
+    if (!tableToDelete) return;
+    const success = await deleteTable(tableToDelete.id);
     if (success) {
-      toast({ title: "Mesa excluída!", description: `${table.name} foi removida.` });
+      toast({ title: "Mesa excluída!", description: `${tableToDelete.name} foi removida.` });
     }
+    setDeleteTableOpen(false);
+    setTableToDelete(null);
   };
 
   const handleEditTable = (table: RestaurantTable) => {
@@ -139,8 +163,8 @@ export default function Admin() {
     setEditTableOpen(true);
   };
 
-  const handleConfirmEditTable = async (tableId: string, name: string, capacity: number) => {
-    const success = await updateTable(tableId, name, capacity);
+  const handleConfirmEditTable = async (tableId: string, name: string, capacity: number, customerName?: string) => {
+    const success = await updateTable(tableId, name, capacity, customerName);
     if (success) {
       toast({ title: "Mesa atualizada!", description: `${name} foi atualizada.` });
     }
@@ -160,11 +184,19 @@ export default function Admin() {
     return success;
   };
 
-  const handleRemoveFromWaitlist = async (entry: WaitlistEntry) => {
-    const success = await removeFromWaitlist(entry.id);
+  const handleRemoveFromWaitlistClick = (entry: WaitlistEntry) => {
+    setWaitlistEntryToDelete(entry);
+    setDeleteWaitlistOpen(true);
+  };
+
+  const confirmRemoveFromWaitlist = async () => {
+    if (!waitlistEntryToDelete) return;
+    const success = await removeFromWaitlist(waitlistEntryToDelete.id);
     if (success) {
-      toast({ title: "Removido da fila!", description: `${entry.customer_name} foi removido.` });
+      toast({ title: "Removido da fila!", description: `${waitlistEntryToDelete.customer_name} foi removido.` });
     }
+    setDeleteWaitlistOpen(false);
+    setWaitlistEntryToDelete(null);
   };
 
   const handleCreateTable = async (name: string, capacity: number) => {
@@ -201,10 +233,7 @@ export default function Admin() {
                 <ListOrdered className="h-4 w-4" />
                 Fila ({waitlist.length})
               </TabsTrigger>
-              <TabsTrigger value="menus" className="flex-1 gap-2 whitespace-nowrap min-w-min">
-                <BookOpen className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                Cardápios
-              </TabsTrigger>
+
             </TabsList>
 
             <TabsContent value="tables" className="mt-0">
@@ -244,7 +273,7 @@ export default function Admin() {
                       onFree={handleFreeTable}
                       onReserve={handleReserveTable}
                       onEdit={handleEditTable}
-                      onDelete={handleDeleteTable}
+                      onDelete={handleDeleteTableClick}
                     />
                   ))}
                 </div>
@@ -266,85 +295,45 @@ export default function Admin() {
                       entry={entry}
                       position={index + 1}
                       onEdit={handleEditWaitlistEntry}
-                      onRemove={handleRemoveFromWaitlist}
+                      onRemove={handleRemoveFromWaitlistClick}
                     />
                   ))}
                 </div>
               )}
             </TabsContent>
-            
-            <TabsContent value="menus" className="mt-0 pt-4 animate-fade-in">
-               <div className="text-center mb-8">
-                 <div className="inline-flex items-center justify-center p-3 bg-purple-100 dark:bg-purple-900/30 rounded-full mb-4">
-                    <BookOpen className="h-8 w-8 text-purple-600 dark:text-purple-400" />
-                 </div>
-                 <h2 className="text-2xl font-bold">Gestor de Cardápio Digital</h2>
-                 <p className="text-muted-foreground max-w-lg mx-auto mt-2">Área demonstrativa para inserção e gestão dos seus pratos. Seus clientes poderão ver seu menu ao acessar as mesas.</p>
-               </div>
-               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                 {/* Example category card */}
-                 <div className="rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group">
-                   <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                     <span className="text-2xl drop-shadow-sm">🍔</span>
-                   </div>
-                   <h3 className="font-semibold text-lg mb-1">Pratos Principais</h3>
-                   <p className="text-muted-foreground text-sm">12 itens cadastrados</p>
-                   <Button variant="ghost" className="w-full mt-4 justify-between h-8 px-2 text-primary group-hover:bg-primary/5">
-                     Gerenciar Pratos <span className="text-lg">→</span>
-                   </Button>
-                 </div>
-                 {/* Bebidas */}
-                 <div className="rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group">
-                   <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                     <span className="text-2xl drop-shadow-sm">🥤</span>
-                   </div>
-                   <h3 className="font-semibold text-lg mb-1">Bebidas & Drinks</h3>
-                   <p className="text-muted-foreground text-sm">24 itens cadastrados</p>
-                   <Button variant="ghost" className="w-full mt-4 justify-between h-8 px-2 text-primary group-hover:bg-primary/5">
-                     Gerenciar Bebidas <span className="text-lg">→</span>
-                   </Button>
-                 </div>
-                 {/* Sobremesas */}
-                 <div className="rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group">
-                   <div className="h-12 w-12 rounded-lg bg-pink-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                     <span className="text-2xl drop-shadow-sm">🍰</span>
-                   </div>
-                   <h3 className="font-semibold text-lg mb-1">Sobremesas</h3>
-                   <p className="text-muted-foreground text-sm">8 itens cadastrados</p>
-                   <Button variant="ghost" className="w-full mt-4 justify-between h-8 px-2 text-primary group-hover:bg-primary/5">
-                     Gerenciar Sobremesas <span className="text-lg">→</span>
-                   </Button>
-                 </div>
-               </div>
-               
-               <div className="mt-10 flex justify-center border-t border-border/50 pt-8">
-                 <Button variant="outline" className="border-dashed h-12 px-8 text-muted-foreground hover:text-foreground">
-                   <Plus className="mr-2 h-4 w-4" />
-                   Adicionar Nova Categoria de Cardápio
-                 </Button>
-               </div>
-            </TabsContent>
+
           </Tabs>
         )}
       </main>
 
       {/* Fixed bottom actions */}
-      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4">
-        <div className="container flex gap-3">
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 z-10">
+        <div className="container flex gap-2 sm:gap-3">
           <Button
             variant="outline"
-            className="flex-1"
+            className="flex-1 px-2 text-xs sm:text-sm"
             onClick={() => setCreateTableOpen(true)}
           >
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4 mr-1 sm:mr-2" />
             Nova Mesa
           </Button>
           <Button
-            className="flex-1"
+            variant="secondary"
+            className="flex-1 px-2 text-xs sm:text-sm"
+            onClick={() => {
+              setSelectedTable(null);
+              setReserveDialogOpen(true);
+            }}
+          >
+            <CalendarClock className="h-4 w-4 mr-1 sm:mr-2" />
+            Criar Reserva
+          </Button>
+          <Button
+            className="flex-1 px-2 text-xs sm:text-sm"
             onClick={() => setAddWaitlistOpen(true)}
           >
-            <Users className="h-4 w-4 mr-2" />
-            Adicionar à Fila
+            <Users className="h-4 w-4 mr-1 sm:mr-2" />
+            Adicionar Fila
           </Button>
         </div>
       </div>
@@ -371,6 +360,7 @@ export default function Admin() {
         open={reserveDialogOpen}
         onOpenChange={setReserveDialogOpen}
         table={selectedTable}
+        freeTables={freeTables}
         onReserve={handleConfirmReserve}
       />
       <CreateTableDialog
@@ -390,6 +380,40 @@ export default function Admin() {
         entry={selectedWaitlistEntry}
         onEdit={handleConfirmEditWaitlist}
       />
+      
+      <AlertDialog open={deleteTableOpen} onOpenChange={setDeleteTableOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir mesa</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir a mesa "{tableToDelete?.name}"? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteTable} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={deleteWaitlistOpen} onOpenChange={setDeleteWaitlistOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apagar da fila</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja apagar "{waitlistEntryToDelete?.customer_name}" da fila de espera? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmRemoveFromWaitlist} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Apagar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

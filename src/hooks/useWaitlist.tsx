@@ -113,6 +113,9 @@ export function useWaitlist() {
   };
 
   const removeFromWaitlist = async (entryId: string) => {
+    // Optimistic UI update to make it disappear instantly
+    setWaitlist((prev) => prev.filter((e) => e.id !== entryId));
+
     const { error } = await supabase
       .from("waitlist")
       .update({ status: "cancelled" })
@@ -120,6 +123,8 @@ export function useWaitlist() {
 
     if (error) {
       toast({ title: "Erro ao remover da lista", description: error.message, variant: "destructive" });
+      // Revert if error
+      fetchWaitlist();
       return false;
     }
 

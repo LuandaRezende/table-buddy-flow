@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { BoletoDialog } from "@/components/BoletoDialog";
+import { useState } from "react";
 
 const features = [
   {
@@ -136,6 +138,11 @@ const pricingPlans = [
 
 export default function Demo() {
   const { theme } = useTheme();
+  const [isBoletoOpen, setIsBoletoOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<{name: string, price: string}>({
+    name: "Plano Mensal",
+    price: "149"
+  });
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -478,10 +485,7 @@ export default function Demo() {
                 className="relative"
               >
 
-                <Card className={`h-full flex flex-col relative overflow-hidden transition-all duration-300 ${plan.popular ? 'border-primary shadow-xl shadow-primary/10 md:-my-4 scale-100 md:scale-105 z-10 bg-background' : 'border-border/50 bg-card/60 backdrop-blur-sm'}`}>
-                  {plan.popular && (
-                    <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
-                  )}
+                <Card className="h-full flex flex-col relative overflow-hidden transition-all duration-300 border-border/50 bg-card/60 backdrop-blur-sm hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5">
                   <CardContent className="p-8 flex flex-col h-full">
                     <div className="mb-6">
                       <h4 className="text-2xl font-bold mb-2 flex items-center justify-between">
@@ -509,14 +513,15 @@ export default function Demo() {
                       ))}
                     </ul>
                     <Button
-                      asChild
                       size="lg"
-                      className={`w-full rounded-full transition-transform hover:scale-105 ${plan.popular ? 'shadow-lg shadow-primary/25' : 'bg-sky-400 hover:bg-sky-500 text-white hover:text-white border-0'}`}
-                      variant={plan.popular ? "default" : "outline"}
+                      className="w-full rounded-full transition-transform hover:scale-105 shadow-lg shadow-primary/20"
+                      variant="default"
+                      onClick={() => {
+                        setSelectedPlan({ name: plan.name, price: plan.price });
+                        setIsBoletoOpen(true);
+                      }}
                     >
-                      <a href="https://wa.me/5535988183184?text=Ol%C3%A1%2C%20tenho%20interesse%20em%20assinar%20o%20Mesa%20Manager!" target="_blank" rel="noopener noreferrer">
-                        {plan.buttonText}
-                      </a>
+                      {plan.buttonText}
                     </Button>
                   </CardContent>
                 </Card>
@@ -617,6 +622,12 @@ export default function Demo() {
           </div>
         </div>
       </footer>
+      <BoletoDialog 
+        isOpen={isBoletoOpen} 
+        onOpenChange={setIsBoletoOpen}
+        planName={selectedPlan.name}
+        price={selectedPlan.price}
+      />
     </div>
   );
 }

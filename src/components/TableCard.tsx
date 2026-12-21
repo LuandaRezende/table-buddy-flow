@@ -29,21 +29,21 @@ export function TableCard({ table, onOccupy, onFree, onReserve, onDelete, onEdit
       )}
     >
       {/* Action buttons */}
-      {!isReadOnly && isFree && (
-        <div className="absolute top-2 right-2 flex gap-1">
+      {!isReadOnly && (
+        <div className={cn("absolute top-2 flex gap-1 z-10", isFree ? "right-2" : "right-8")}>
           {onEdit && (
             <button
               onClick={() => onEdit(table)}
-              className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors bg-background/50 backdrop-blur-sm"
               title="Editar mesa"
             >
               <Pencil className="h-4 w-4" />
             </button>
           )}
-          {onDelete && (
+          {onDelete && isFree && (
             <button
               onClick={() => onDelete(table)}
-              className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors bg-background/50 backdrop-blur-sm"
               title="Excluir mesa"
             >
               <Trash2 className="h-4 w-4" />
