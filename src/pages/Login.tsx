@@ -7,9 +7,17 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Table2, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Link } from "react-router-dom";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const isStrongPassword = (password: string) =>
+  password.length >= 12 &&
+  /[a-z]/.test(password) &&
+  /[A-Z]/.test(password) &&
+  /\d/.test(password) &&
+  /[^A-Za-z0-9]/.test(password);
 
 export default function Login() {
   const navigate = useNavigate();
@@ -28,6 +36,8 @@ export default function Login() {
   const [restaurantName, setRestaurantName] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [adminCodeOpen, setAdminCodeOpen] = useState(false);
+  const [adminCode, setAdminCode] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,17 +56,34 @@ export default function Login() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isStrongPassword(signupPassword)) {
+      toast({ title: "Senha fraca", description: "Use no mínimo 12 caracteres, incluindo letras maiúsculas e minúsculas, número e símbolo.", variant: "destructive" });
+      return;
+    }
+    setAdminCode("");
+    setAdminCodeOpen(true);
+  };
+
+  const handleAdminCodeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setSignupLoading(true);
 
-    const { error } = await signUp(signupEmail, signupPassword, restaurantName);
+    const { error } = await signUp(signupEmail, signupPassword, restaurantName, adminCode);
 
     if (error) {
-      toast({ title: "Erro no cadastro", description: error.message, variant: "destructive" });
+      const isAuthorizationError = /código administrativo/i.test(error.message);
+      toast({
+        title: isAuthorizationError ? "Autorização administrativa" : "Erro no cadastro",
+        description: error.message,
+        variant: "destructive",
+      });
     } else {
+      setAdminCodeOpen(false);
       toast({ title: "Conta criada!", description: "Você foi conectado automaticamente." });
       navigate("/admin");
     }
 
+    setAdminCode("");
     setSignupLoading(false);
   };
 
@@ -166,10 +193,10 @@ export default function Login() {
                       <Input
                         id="signup-password"
                         type={showSignupPassword ? "text" : "password"}
-                        placeholder="Mínimo 6 caracteres"
+                        placeholder="Mínimo 12 caracteres, com maiúscula, número e símbolo"
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
-                        minLength={6}
+                        minLength={12}
                         required
                         className="pr-10"
                       />
@@ -187,7 +214,8 @@ export default function Login() {
                       </button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={signupLoading}>
+                  <p className="text-xs text-muted-foreground">Use 12 ou mais caracteres, com letras maiúsculas e minúsculas, número e símbolo.</p>
+                  <Button type="submit" className="w-full">
                     {signupLoading ? "Criando conta..." : "Criar Conta"}
                   </Button>
                 </form>
@@ -208,6 +236,25 @@ export default function Login() {
           </p>
         </div>
       </div>
+      <Dialog open={adminCodeOpen} onOpenChange={setAdminCodeOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-6 w-6" /></div>
+            <DialogTitle>Autorização administrativa</DialogTitle>
+            <DialogDescription>Confirme o código administrativo para liberar o cadastro de uma nova conta.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAdminCodeSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="admin-signup-code">Código de autorização</Label>
+              <Input id="admin-signup-code" type="password" autoComplete="off" value={adminCode} onChange={(event) => setAdminCode(event.target.value)} required autoFocus />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setAdminCodeOpen(false)}>Cancelar</Button>
+              <Button type="submit" disabled={signupLoading}>{signupLoading ? "Criando conta..." : "Autorizar cadastro"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

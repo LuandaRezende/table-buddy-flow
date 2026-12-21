@@ -63,7 +63,7 @@ export function CreateTableDialog({ open, onOpenChange, onCreate }: CreateTableD
               id="capacity"
               type="number"
               min="1"
-              max="50"
+              max="20"
               value={capacity}
               onChange={(e) => setCapacity(e.target.value)}
             />

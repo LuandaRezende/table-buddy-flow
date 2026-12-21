@@ -9,7 +9,7 @@ interface AuthContextType {
   restaurantId: string | null;
   needsSetup: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, restaurantName: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, restaurantName: string, adminCode: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   setupRestaurant: (restaurantName: string) => Promise<boolean>;
 }
@@ -78,55 +78,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   };
 
-  const signUp = async (email: string, password: string, restaurantName: string) => {
-    const trimmedName = restaurantName.trim();
-    if (!trimmedName || trimmedName.length > 100) {
-      return { error: new Error("Nome do restaurante deve ter entre 1 e 100 caracteres.") };
+  const signUp = async (email: string, password: string, restaurantName: string, adminCode: string) => {
+    const strongPassword = password.length >= 12 &&
+      /[a-z]/.test(password) &&
+      /[A-Z]/.test(password) &&
+      /\d/.test(password) &&
+      /[^A-Za-z0-9]/.test(password);
+    if (!strongPassword) {
+      return { error: new Error("A senha deve ter 12 ou mais caracteres, com letras maiúsculas e minúsculas, número e símbolo.") };
     }
 
-    // Create user
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-      },
-    });
-
-    if (authError || !authData.user) {
-      return { error: authError as Error | null };
-    }
-
-    // Create restaurant
-    const slug = trimmedName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-
-    const { data: restaurantData, error: restaurantError } = await supabase
-      .from("restaurants")
-      .insert({ name: trimmedName, slug: `${slug}-${Date.now()}` })
-      .select()
-      .single();
-
-    if (restaurantError) {
-      return { error: restaurantError as Error };
-    }
-
-    // Link user to restaurant as admin
-    const { error: linkError } = await supabase
-      .from("restaurant_users")
-      .insert({
-        restaurant_id: restaurantData.id,
-        user_id: authData.user.id,
-        role: "admin",
+    let data: { restaurantId: string } | null = null;
+    let error: Error | null = null;
+    try {
+      const response = await supabase.functions.invoke("register-restaurant", {
+        body: { email, password, restaurantName, adminCode },
       });
-
-    if (linkError) {
-      return { error: linkError as Error };
+      data = response.data;
+      error = response.error as Error | null;
+    } catch {
+      return { error: new Error("Não foi possível validar o código administrativo. Verifique se o serviço de cadastro está publicado e tente novamente.") };
+    }
+    if (error) {
+      let message = error.message;
+      const response = (error as Error & { context?: unknown }).context;
+      if (response instanceof Response) {
+        try {
+          const body = await response.clone().json();
+          if (typeof body.error === "string") message = body.error;
+        } catch {
+          // Keep the SDK error message when the function response is not JSON.
+        }
+      } else if (/fetch|network|edge function/i.test(message)) {
+        message = "Não foi possível validar o código administrativo. Verifique se o serviço de cadastro está publicado e tente novamente.";
+      }
+      return { error: new Error(message) };
+    }
+    if (!data?.restaurantId) {
+      return { error: new Error("Não foi possível validar o código administrativo. Tente novamente.") };
     }
 
-    setRestaurantId(restaurantData.id);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInError) return { error: signInError as Error };
+
+    setRestaurantId(data.restaurantId);
     setNeedsSetup(false);
     return { error: null };
   };

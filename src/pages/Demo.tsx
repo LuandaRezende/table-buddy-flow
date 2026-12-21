@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { useTheme } from "@/hooks/useTheme";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  Table2,
   LayoutGrid,
   Users,
   Clock,
@@ -137,7 +135,6 @@ const pricingPlans = [
 ];
 
 export default function Demo() {
-  const { theme } = useTheme();
   const [isBoletoOpen, setIsBoletoOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<{name: string, price: string}>({
     name: "Plano Mensal",
@@ -165,7 +162,7 @@ export default function Demo() {
       <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/40 bg-background/60 backdrop-blur-xl transition-all">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="h-[150px] w-[150px] relative flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+            <div className="h-12 w-12 relative flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
               <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain drop-shadow-md" />
             </div>
             <div className="hidden sm:flex flex-col">
@@ -183,17 +180,18 @@ export default function Demo() {
       </nav>
 
       {/* Hero */}
-      <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden flex flex-col items-center">
+      <section className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden">
         {/* Background glow effects */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[500px] bg-primary/10 blur-[100px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/4 right-0 w-[30vw] h-[30vw] min-w-[300px] bg-accent/10 blur-[120px] rounded-full pointer-events-none -z-10" />
 
-        <div className="mx-auto max-w-6xl px-4 text-center relative z-10">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 relative z-10 grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="text-center lg:text-left">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary mb-8"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary mb-6"
           >
             <Smartphone className="h-4 w-4" />
             <span>Mobile-first · Tempo real</span>
@@ -203,7 +201,7 @@ export default function Demo() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-5xl md:text-7xl font-black tracking-tight leading-[1.1] mb-6"
+            className="text-4xl sm:text-5xl xl:text-6xl font-black tracking-tight leading-[1.08] mb-6"
           >
             Gerencie suas mesas <br className="hidden md:block" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/60">
@@ -215,7 +213,7 @@ export default function Demo() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="mx-auto max-w-2xl text-lg md:text-xl text-muted-foreground mb-10 leading-relaxed font-medium"
+            className="mx-auto lg:mx-0 max-w-xl text-lg text-muted-foreground mb-8 leading-relaxed font-medium"
           >
             O Cervefy ajuda restaurantes a controlar mesas, fila de espera e atendimento — tudo instantaneamente e direto do celular.
           </motion.p>
@@ -224,7 +222,7 @@ export default function Demo() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3"
           >
             <Button asChild size="lg" className="h-14 px-8 rounded-full text-base font-semibold shadow-xl shadow-primary/20 w-full sm:w-auto">
               <a href="#funcionalidades">
@@ -238,19 +236,20 @@ export default function Demo() {
             </Button>
           </motion.div>
 
+          </div>
           {/* Device Mockup Graphic */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5, type: "spring", stiffness: 100 }}
-            className="mt-20 relative mx-auto max-w-lg"
+            className="relative mx-auto w-full max-w-2xl"
           >
             <div className="rounded-2xl md:rounded-[2.5rem] border border-border/50 bg-card/40 backdrop-blur-2xl p-2 md:p-4 shadow-2xl relative overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
 
               <img
-                src="/print-sistema.png"
-                alt=""
+                src="images/tela do sistema Cervefy com o gerenciamento de mesas.png"
+                alt="Tela do sistema Cervefy com o gerenciamento de mesas"
                 className="rounded-xl md:rounded-3xl w-full h-auto object-cover border border-border/50 shadow-inner"
               />
             </div>
@@ -344,13 +343,12 @@ export default function Demo() {
       {/* Benefits */}
       <section className="py-24 relative overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
+          <div className="mx-auto max-w-4xl">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="mb-12 lg:mb-0"
             >
               <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-6 leading-tight">
                 Tudo o que você espera de um sistema moderno.
@@ -371,40 +369,6 @@ export default function Demo() {
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="relative"
-            >
-              <div className="aspect-square w-full bg-gradient-to-tr from-primary/20 via-primary/5 to-accent/20 rounded-[3rem] p-4 md:p-8 relative overflow-hidden flex items-center justify-center shadow-2xl border border-white/10 group">
-                <div className="absolute inset-0 bg-grid-white/5 opacity-20" />
-                
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={theme}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 1.05 }}
-                    transition={{ duration: 0.4 }}
-                    className="relative z-10 w-full h-full flex items-center justify-center p-2"
-                  >
-                    <div className="relative w-full h-full max-w-2xl aspect-square rounded-[1.5rem] md:rounded-[2.5rem] border-4 border-border/20 bg-background/80 backdrop-blur-2xl shadow-2xl overflow-hidden shadow-primary/20 group-hover:scale-[1.02] transition-transform duration-500">
-                      <img 
-                        src={theme === "dark" ? "/images/link-externo-mesa-dark-mode.png" : "/images/link-externo-mesa-light-mode.png"} 
-                        alt="Visualização do Sistema"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Decorative elements */}
-                <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-primary/20 blur-3xl rounded-full" />
-                <div className="absolute -top-4 -left-4 w-32 h-32 bg-accent/20 blur-3xl rounded-full" />
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>
@@ -539,7 +503,7 @@ export default function Demo() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="rounded-[3rem] bg-gradient-to-b from-primary/10 to-transparent border border-primary/20 p-10 md:p-20 shadow-2xl relative overflow-hidden group"
+            className="rounded-[2rem] bg-gradient-to-br from-primary/15 via-primary/5 to-accent/10 border border-primary/30 p-8 sm:p-10 md:p-16 shadow-2xl shadow-primary/10 relative overflow-hidden group"
           >
             {/* Hover glow inside CTA */}
             <div className="absolute inset-x-0 top-0 h-[200px] bg-primary/20 blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
@@ -558,9 +522,9 @@ export default function Demo() {
                   Acessar Plataforma
                 </Link>
               </Button>
-              <Button asChild variant="secondary" size="lg" className="h-14 px-8 rounded-full text-base font-semibold w-full sm:w-auto">
+              <Button asChild variant="outline" size="lg" className="h-14 px-8 rounded-full text-base font-semibold w-full sm:w-auto border-primary/50 bg-background text-foreground shadow-md hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
                 <a href="mailto:rezende-srs@hotmail.com">
-                  Falar com Consultor
+                  Fale com o consultor
                 </a>
               </Button>
             </div>
@@ -569,56 +533,43 @@ export default function Demo() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border/40 bg-background/50 py-12">
+      <footer className="border-t border-border/60 bg-muted/30">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex flex-col items-center md:items-start gap-2">
+          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:gap-16">
+            <div className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
               <Link to="/" className="flex items-center gap-3 group">
-                <div className="h-8 w-8 relative flex items-center justify-center transition-transform group-hover:scale-105">
-                  <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain drop-shadow-sm" />
+                <div className="h-10 w-10 relative flex items-center justify-center transition-transform group-hover:scale-105">
+                  <img src="/images/logo-fundo-transparente.png" alt="Logo Cervefy" className="w-full h-full object-contain drop-shadow-sm" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-lg font-bold tracking-tight text-foreground leading-none mt-0.5">
-                    Cervefy
-                  </span>
-                  <span className="text-[9px] font-bold text-primary tracking-wider uppercase mt-0.5">Gestão de Mesas</span>
+                  <span className="text-lg font-bold tracking-tight text-foreground leading-none">Cervefy</span>
+                  <span className="text-[10px] font-bold text-primary tracking-wider uppercase mt-1">Gest?o de Mesas</span>
                 </div>
               </Link>
-              <p className="text-sm text-muted-foreground">
-                Soluções inteligentes para gestão de restaurantes
-              </p>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">Gestão simples e inteligente para o dia a dia do seu restaurante.</p>
             </div>
 
-            <div className="flex flex-col items-center md:items-end gap-3">
-              <a
-                href="https://wa.me/5535988183184?text=Ol%C3%A1%2C%20vi%20a%20demonstra%C3%A7%C3%A3o%20do%20sistema%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 hover:bg-green-500/20 transition-colors text-sm font-semibold"
-              >
-                <img
-                  src="https://cdn-icons-png.flaticon.com/512/733/733585.png"
-                  alt="WhatsApp"
-                  className="h-4 w-4"
-                />
-                WhatsApp
+            <nav aria-label="Navega??o do rodap?" className="flex flex-col items-center gap-3 text-sm sm:items-start">
+              <h3 className="mb-1 text-xs font-bold uppercase tracking-widest text-foreground">Explore</h3>
+              <a href="#funcionalidades" className="text-muted-foreground transition-colors hover:text-primary">Funcionalidades</a>
+              <a href="#planos" className="text-muted-foreground transition-colors hover:text-primary">Planos e preços</a>
+              <Link to="/" className="text-muted-foreground transition-colors hover:text-primary">Acessar plataforma</Link>
+            </nav>
+
+            <div className="flex flex-col items-center gap-3 sm:items-start">
+              <h3 className="mb-1 text-xs font-bold uppercase tracking-widest text-foreground">Fale com a gente</h3>
+              <a href="https://wa.me/5535988183184?text=Ol%C3%A1%2C%20vi%20a%20demonstra%C3%A7%C3%A3o%20do%20sistema%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-green-600 dark:hover:text-green-400">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="" aria-hidden="true" className="h-4 w-4" /> WhatsApp
               </a>
-              <a
-                href="mailto:rezende-srs@hotmail.com"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-sm font-semibold"
-                title="Enviar E-mail"
-              >
-                <Mail className="h-4 w-4" />
-                E-mail
+              <a href="mailto:rezende-srs@hotmail.com" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary" title="Enviar e-mail">
+                <Mail className="h-4 w-4" /> E-mail
               </a>
             </div>
           </div>
 
-          <div className="mt-10 border-t border-border/40 pt-6 text-center text-sm font-medium text-muted-foreground flex flex-col items-center gap-2">
-            © {new Date().getFullYear()} Cervefy. Todos os direitos reservados.
-            <div className="text-xs text-muted-foreground/60 flex items-center gap-1">
-              Desenvolvido com carinho para o seu negócio <Table2 className="h-3 w-3 inline" />
-            </div>
+          <div className="flex flex-col items-center justify-between gap-2 border-t border-border/60 py-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
+            <p>{new Date().getFullYear()} Cervefy. Todos os direitos reservados.</p>
+            <p>Gestão de mesas para restaurantes</p>
           </div>
         </div>
       </footer>

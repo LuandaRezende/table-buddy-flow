@@ -98,8 +98,8 @@ export function useTables() {
       toast({ title: "Nome inválido", description: "Nome da mesa deve ter entre 1 e 50 caracteres.", variant: "destructive" });
       return false;
     }
-    if (capacity < 1 || capacity > 100 || !Number.isInteger(capacity)) {
-      toast({ title: "Capacidade inválida", description: "Capacidade deve ser entre 1 e 100.", variant: "destructive" });
+    if (capacity < 1 || capacity > 20 || !Number.isInteger(capacity)) {
+      toast({ title: "Capacidade inválida", description: "A capacidade deve ser entre 1 e 20 lugares.", variant: "destructive" });
       return false;
     }
 
@@ -123,8 +123,8 @@ export function useTables() {
       toast({ title: "Nome inválido", description: "Nome da mesa deve ter entre 1 e 50 caracteres.", variant: "destructive" });
       return false;
     }
-    if (capacity < 1 || capacity > 100 || !Number.isInteger(capacity)) {
-      toast({ title: "Capacidade inválida", description: "Capacidade deve ser entre 1 e 100.", variant: "destructive" });
+    if (capacity < 1 || capacity > 20 || !Number.isInteger(capacity)) {
+      toast({ title: "Capacidade inválida", description: "A capacidade deve ser entre 1 e 20 lugares.", variant: "destructive" });
       return false;
     }
 
