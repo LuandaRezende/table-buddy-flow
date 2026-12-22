@@ -106,6 +106,9 @@ export type Database = {
           name: string
           occupied_at: string | null
           restaurant_id: string
+          reserved_for_waitlist_id: string | null
+          reserved_at: string | null
+          reservation_expires_at: string | null
           status: Database["public"]["Enums"]["table_status"]
           updated_at: string
         }
@@ -117,6 +120,9 @@ export type Database = {
           name: string
           occupied_at?: string | null
           restaurant_id: string
+          reserved_for_waitlist_id?: string | null
+          reserved_at?: string | null
+          reservation_expires_at?: string | null
           status?: Database["public"]["Enums"]["table_status"]
           updated_at?: string
         }
@@ -128,6 +134,9 @@ export type Database = {
           name?: string
           occupied_at?: string | null
           restaurant_id?: string
+          reserved_for_waitlist_id?: string | null
+          reserved_at?: string | null
+          reservation_expires_at?: string | null
           status?: Database["public"]["Enums"]["table_status"]
           updated_at?: string
         }
@@ -146,6 +155,14 @@ export type Database = {
           access_token: string | null
           created_at: string
           customer_name: string
+          customer_email: string | null
+          google_sub: string | null
+          phone_e164: string | null
+          phone_verified_at: string | null
+          confirmation_token_hash: string | null
+          confirmation_requested_at: string | null
+          confirmation_expires_at: string | null
+          confirmation_confirmed_at: string | null
           id: string
           party_size: number
           restaurant_id: string
@@ -157,6 +174,14 @@ export type Database = {
           access_token?: string | null
           created_at?: string
           customer_name: string
+          customer_email?: string | null
+          google_sub?: string | null
+          phone_e164?: string | null
+          phone_verified_at?: string | null
+          confirmation_token_hash?: string | null
+          confirmation_requested_at?: string | null
+          confirmation_expires_at?: string | null
+          confirmation_confirmed_at?: string | null
           id?: string
           party_size?: number
           restaurant_id: string
@@ -168,6 +193,14 @@ export type Database = {
           access_token?: string | null
           created_at?: string
           customer_name?: string
+          customer_email?: string | null
+          google_sub?: string | null
+          phone_e164?: string | null
+          phone_verified_at?: string | null
+          confirmation_token_hash?: string | null
+          confirmation_requested_at?: string | null
+          confirmation_expires_at?: string | null
+          confirmation_confirmed_at?: string | null
           id?: string
           party_size?: number
           restaurant_id?: string
@@ -215,6 +248,7 @@ export type Database = {
           entry_position: number
         }[]
       }
+      get_my_verified_waitlist_phone: { Args: never; Returns: string }
       get_user_restaurant_id: { Args: never; Returns: string }
       has_restaurant_access: {
         Args: { _restaurant_id: string }
@@ -241,10 +275,14 @@ export type Database = {
         Args: { _access_token: string; _entry_id: string }
         Returns: boolean
       }
+      self_remove_my_waitlist: {
+        Args: { _entry_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "staff"
-      table_status: "free" | "occupied"
+      table_status: "free" | "occupied" | "reserved"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -373,7 +411,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "staff"],
-      table_status: ["free", "occupied"],
+      table_status: ["free", "occupied", "reserved"],
     },
   },
 } as const

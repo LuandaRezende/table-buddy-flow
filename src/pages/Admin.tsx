@@ -28,11 +28,12 @@ import {
 import { RestaurantTable, WaitlistEntry } from "@/lib/supabase";
 import { Plus, Users, LayoutGrid, ListOrdered, Loader2, BookOpen, CalendarClock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 
 export default function Admin() {
-  const { user, loading: authLoading, needsSetup, setupRestaurant } = useAuth();
+  const { user, restaurantId, loading: authLoading, needsSetup, setupRestaurant } = useAuth();
   const { tables, loading: tablesLoading, updateTableStatus, createTable, updateTable, deleteTable } = useTables();
-  const { waitlist, loading: waitlistLoading, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
+  const { waitlist, loading: waitlistLoading, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, seatCustomer } = useWaitlist();
   const { toast } = useToast();
 
   const [addWaitlistOpen, setAddWaitlistOpen] = useState(false);
@@ -118,25 +119,34 @@ export default function Admin() {
   };
 
   const handleFreeTable = async (table: RestaurantTable) => {
-    const success = await updateTableStatus(table.id, "free");
-    
-    if (success) {
-      // Find the first person in line whose party fits the table capacity
-      const nextInLine = waitlist.find(entry => entry.party_size <= table.capacity) || null;
-      
-      if (nextInLine) {
-        const seatSuccess = await seatCustomer(nextInLine.id, table.id);
-        if (seatSuccess) {
-          await updateTableStatus(table.id, "occupied", nextInLine.customer_name);
-          toast({
-            title: "Cliente alocado automaticamente!",
-            description: `${nextInLine.customer_name} (${nextInLine.party_size} pessoas) foi alocado à ${table.name} (${table.capacity} lugares).`,
-          });
+    if (!restaurantId) return;
+    const { data, error } = await supabase.functions.invoke("release-and-assign-waitlist", {
+      body: { restaurantId, tableId: table.id },
+    });
+
+    if (error) {
+      let message = error.message;
+      const response = (error as Error & { context?: unknown }).context;
+      if (response instanceof Response) {
+        try {
+          const body = await response.clone().json();
+          if (typeof body.error === "string") message = body.error;
+        } catch {
+          // Keep the SDK error message if the response is not JSON.
         }
-      } else {
-        toast({ title: "Mesa liberada!", description: `${table.name} está agora livre.` });
       }
+      toast({ title: "Erro ao liberar mesa", description: message, variant: "destructive" });
+      return;
     }
+
+    toast(data?.assigned
+      ? { title: "Solicitação de confirmação enviada", description: "A mesa ficará reservada por até 5 minutos." }
+      : {
+          title: "Mesa liberada!",
+          description: data?.emailNotConfigured
+            ? "A confirmação automática está pausada até configurar o provedor de e-mail."
+            : `${table.name} está agora livre.`,
+        });
   };
 
   const handleDeleteTableClick = (table: RestaurantTable) => {

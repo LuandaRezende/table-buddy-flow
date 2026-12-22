@@ -4,7 +4,7 @@ export { supabase };
 
 // Type helpers
 export type TableStatus = "free" | "occupied" | "reserved";
-export type WaitlistStatus = "waiting" | "seated" | "cancelled";
+export type WaitlistStatus = "waiting" | "confirmation_pending" | "attended" | "cancelled" | "confirmation_expired" | "completed";
 
 export interface Restaurant {
   id: string;
@@ -25,6 +25,9 @@ export interface RestaurantTable {
   occupied_at: string | null;
   created_at: string;
   updated_at: string;
+  reserved_for_waitlist_id: string | null;
+  reserved_at: string | null;
+  reservation_expires_at: string | null;
 }
 
 export interface WaitlistEntry {
@@ -37,6 +40,14 @@ export interface WaitlistEntry {
   seated_at: string | null;
   table_id: string | null;
   access_token: string | null;
+  customer_email: string | null;
+  google_sub: string | null;
+  phone_e164: string | null;
+  phone_verified_at: string | null;
+  confirmation_token_hash: string | null;
+  confirmation_requested_at: string | null;
+  confirmation_expires_at: string | null;
+  confirmation_confirmed_at: string | null;
 }
 
 export interface Profile {

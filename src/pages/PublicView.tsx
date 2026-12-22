@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { usePublicTables } from "@/hooks/usePublicTables";
 import { TableCard } from "@/components/TableCard";
@@ -7,12 +7,25 @@ import { PublicAddToWaitlistDialog } from "@/components/PublicAddToWaitlistDialo
 import { Loader2, Table2, AlertCircle, Users, UserPlus } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
   const { tables, waitlistCount, waitlistEntries, restaurant, loading, error, refetch } = usePublicTables(slug || "");
+  const { user } = useAuth();
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [showAddToWaitlist, setShowAddToWaitlist] = useState(false);
+
+  useEffect(() => {
+    if (!user || !restaurant) return;
+    const url = new URL(window.location.href);
+    const pendingRestaurantId = url.searchParams.get("waitlistRestaurant");
+    if (pendingRestaurantId === restaurant.id) {
+      url.searchParams.delete("waitlistRestaurant");
+      window.history.replaceState({}, "", url.toString());
+      setShowAddToWaitlist(true);
+    }
+  }, [user?.id, restaurant?.id]);
 
   if (loading) {
     return (

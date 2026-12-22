@@ -68,7 +68,7 @@ export function useWaitlist() {
       toast({ title: "Nome inválido", description: "Nome deve ter entre 1 e 100 caracteres.", variant: "destructive" });
       return false;
     }
-    if (partySize < 1 || partySize > 50 || !Number.isInteger(partySize)) {
+    if (partySize < 1 || partySize > 20 || !Number.isInteger(partySize)) {
       toast({ title: "Tamanho inválido", description: "Grupo deve ter entre 1 e 50 pessoas.", variant: "destructive" });
       return false;
     }
@@ -94,7 +94,7 @@ export function useWaitlist() {
       toast({ title: "Nome inválido", description: "Nome deve ter entre 1 e 100 caracteres.", variant: "destructive" });
       return false;
     }
-    if (partySize < 1 || partySize > 50 || !Number.isInteger(partySize)) {
+    if (partySize < 1 || partySize > 20 || !Number.isInteger(partySize)) {
       toast({ title: "Tamanho inválido", description: "Grupo deve ter entre 1 e 50 pessoas.", variant: "destructive" });
       return false;
     }
@@ -135,7 +135,7 @@ export function useWaitlist() {
     const { error } = await supabase
       .from("waitlist")
       .update({
-        status: "seated",
+        status: "attended",
         table_id: tableId,
         seated_at: new Date().toISOString(),
       })
@@ -146,6 +146,20 @@ export function useWaitlist() {
       return false;
     }
 
+    return true;
+  };
+
+  const completeByTable = async (tableId: string) => {
+    const { error } = await supabase
+      .from("waitlist")
+      .update({ status: "completed" })
+      .eq("table_id", tableId)
+      .eq("status", "attended");
+
+    if (error) {
+      toast({ title: "Erro ao encerrar atendimento da fila", description: error.message, variant: "destructive" });
+      return false;
+    }
     return true;
   };
 
@@ -160,6 +174,7 @@ export function useWaitlist() {
     updateWaitlistEntry,
     removeFromWaitlist,
     seatCustomer,
+    completeByTable,
     getNextInLine,
     refetch: fetchWaitlist,
   };

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 interface WaitlistPublicModalProps {
   open: boolean;
@@ -27,21 +28,14 @@ export function WaitlistPublicModal({
   onRemoved,
 }: WaitlistPublicModalProps) {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  const getStoredToken = (entryId: string): string | null => {
-    return localStorage.getItem(`waitlist_token_${entryId}`);
-  };
-
   const handleRemove = async (entry: PublicWaitlistEntry) => {
-    const token = getStoredToken(entry.entry_id);
-    if (!token) return;
-
     setRemovingId(entry.entry_id);
 
-    const { data, error } = await supabase.rpc("self_remove_from_waitlist", {
+    const { data, error } = await supabase.rpc("self_remove_my_waitlist", {
       _entry_id: entry.entry_id,
-      _access_token: token,
     });
 
     setRemovingId(null);
@@ -51,7 +45,6 @@ export function WaitlistPublicModal({
       return;
     }
 
-    localStorage.removeItem(`waitlist_token_${entry.entry_id}`);
     toast({ title: "Removido da fila", description: "Você saiu da lista de espera." });
     onRemoved?.();
   };
@@ -75,7 +68,6 @@ export function WaitlistPublicModal({
           ) : (
             <ul className="space-y-3">
               {waitlistEntries.map((entry) => {
-                const hasToken = !!getStoredToken(entry.entry_id);
                 return (
                   <li
                     key={entry.entry_id}
@@ -100,7 +92,7 @@ export function WaitlistPublicModal({
                         </span>
                       </div>
                     </div>
-                    {hasToken && (
+                    {user && (
                       <Button
                         variant="ghost"
                         size="icon"

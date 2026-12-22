@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UserPlus, Users } from "lucide-react";
+import { UserPlus, Users, Phone, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
 interface PublicAddToWaitlistDialogProps {
@@ -15,76 +16,140 @@ interface PublicAddToWaitlistDialogProps {
 }
 
 export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, onAdded }: PublicAddToWaitlistDialogProps) {
+  const { user } = useAuth();
   const { toast } = useToast();
-  const [customerName, setCustomerName] = useState("");
   const [partySize, setPartySize] = useState("2");
+  const [phone, setPhone] = useState("");
+  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ entryId: string; accessToken: string } | null>(null);
+  const [result, setResult] = useState<{ entryId: string } | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedName = customerName.trim();
-    if (!trimmedName || trimmedName.length > 100) return;
+  const googleAuthenticated = user?.app_metadata?.provider === "google" ||
+    user?.identities?.some((identity) => identity.provider === "google") === true;
 
-    const size = parseInt(partySize) || 1;
-    if (size < 1 || size > 50) return;
+  useEffect(() => {
+    if (!user) {
+      setVerifiedPhone(null);
+      return;
+    }
+    supabase.rpc("get_my_verified_waitlist_phone").then(({ data }) => {
+      const storedPhone = typeof data === "string" ? data : null;
+      setVerifiedPhone(storedPhone);
+      if (storedPhone) setPhone(storedPhone);
+    });
+  }, [user?.id]);
+
+  const handleGoogleSignIn = async () => {
+    const redirect = new URL(window.location.href);
+    redirect.searchParams.set("waitlistRestaurant", restaurantId);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: redirect.toString() },
+    });
+    if (error) {
+      toast({ title: "Erro no acesso com Google", description: error.message, variant: "destructive" });
+    }
+  };
+
+  const sendPhoneOtp = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const normalizedPhone = phone.replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      toast({ title: "Telefone inválido", description: "Informe o telefone no formato internacional, por exemplo +5511999999999.", variant: "destructive" });
+      return;
+    }
 
     setLoading(true);
+    const { error } = await supabase.functions.invoke("send-phone-otp", { body: { phone: normalizedPhone } });
+    setLoading(false);
+    if (error) {
+      toast({ title: "Não foi possível enviar o código", description: error.message, variant: "destructive" });
+      return;
+    }
 
-    const accessToken = crypto.randomUUID();
+    setPhone(normalizedPhone);
+    setOtpSent(true);
+    toast({ title: "Código enviado", description: "Confira as mensagens SMS do telefone informado." });
+  };
 
+  const verifyPhoneOtp = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.functions.invoke("verify-phone-otp", { body: { phone, code: otp } });
+    setLoading(false);
+    if (error) {
+      toast({ title: "Código inválido ou expirado", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    setOtp("");
+    setOtpSent(false);
+    setVerifiedPhone(phone);
+    toast({ title: "Telefone verificado", description: "Agora você pode entrar na fila." });
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user || !googleAuthenticated || !verifiedPhone || !user.email_confirmed_at) {
+      toast({ title: "Verificação necessária", description: "Entre com Google e confirme seu e-mail e telefone antes de continuar.", variant: "destructive" });
+      return;
+    }
+    const size = Number(partySize);
+    if (!Number.isInteger(size) || size < 1 || size > 20) return;
+
+    setLoading(true);
     const { data, error } = await supabase.rpc("self_add_to_waitlist", {
       _restaurant_id: restaurantId,
-      _customer_name: trimmedName,
+      _customer_name: user.user_metadata?.full_name ?? user.user_metadata?.name ?? "Cliente",
       _party_size: size,
-      _access_token: accessToken,
+      _access_token: crypto.randomUUID(),
     });
-
     setLoading(false);
 
     if (error) {
-      toast({ title: "Erro ao entrar na fila", description: error.message, variant: "destructive" });
+      const duplicate = /already have an active entry/i.test(error.message);
+      toast({
+        title: duplicate ? "Você já está na fila" : "Erro ao entrar na fila",
+        description: duplicate ? "Você já possui uma entrada ativa neste restaurante." : error.message,
+        variant: "destructive",
+      });
       return;
     }
 
     const entryId = data as string;
-    setResult({ entryId, accessToken });
-    localStorage.setItem(`waitlist_token_${entryId}`, accessToken);
-
-    toast({ title: "Você está na fila!", description: `${trimmedName}, aguarde sua vez.` });
+    setResult({ entryId });
+    toast({ title: "Você está na fila!", description: `${user.user_metadata?.full_name ?? "Sua entrada"} foi adicionada.` });
     onAdded?.();
   };
 
   const handleRemoveSelf = async () => {
     if (!result) return;
     setLoading(true);
-
-    const { data, error } = await supabase.rpc("self_remove_from_waitlist", {
+    const { data, error } = await supabase.rpc("self_remove_my_waitlist", {
       _entry_id: result.entryId,
-      _access_token: result.accessToken,
     });
-
     setLoading(false);
 
     if (error || !data) {
-      toast({ title: "Erro ao sair da fila", description: "Não foi possível remover.", variant: "destructive" });
+      toast({ title: "Erro ao sair da fila", description: "Não foi possível remover sua entrada.", variant: "destructive" });
       return;
     }
 
-    localStorage.removeItem(`waitlist_token_${result.entryId}`);
     setResult(null);
-    setCustomerName("");
     setPartySize("2");
     onOpenChange(false);
     toast({ title: "Removido da fila", description: "Você saiu da lista de espera." });
   };
 
-  const handleClose = (open: boolean) => {
-    if (!open && !result) {
-      setCustomerName("");
+  const handleClose = (nextOpen: boolean) => {
+    if (!nextOpen && !result) {
       setPartySize("2");
+      setOtp("");
+      setOtpSent(false);
     }
-    onOpenChange(open);
+    onOpenChange(nextOpen);
   };
 
   return (
@@ -95,58 +160,59 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
             <UserPlus className="h-5 w-5 text-primary" />
             {result ? "Você está na fila!" : "Entrar na Fila"}
           </DialogTitle>
+          {!result && <DialogDescription>Use sua conta Google e confirme um telefone para proteger sua posição e receber atualizações do atendimento.</DialogDescription>}
         </DialogHeader>
 
         {result ? (
           <div className="space-y-4">
-            <p className="text-muted-foreground">
-              Você foi adicionado à fila. Aguarde ser chamado.
-            </p>
+            <p className="text-muted-foreground">Você foi adicionado à fila. Aguarde ser chamado.</p>
             <DialogFooter>
-              <Button variant="outline" onClick={() => handleClose(false)}>
-                Fechar
-              </Button>
-              <Button variant="destructive" onClick={handleRemoveSelf} disabled={loading}>
-                {loading ? "Removendo..." : "Sair da Fila"}
-              </Button>
+              <Button variant="outline" onClick={() => handleClose(false)}>Fechar</Button>
+              <Button variant="destructive" onClick={handleRemoveSelf} disabled={loading}>{loading ? "Removendo..." : "Sair da Fila"}</Button>
             </DialogFooter>
           </div>
-        ) : (
+        ) : !user ? (
+          <div className="space-y-4">
+            <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">Sua conta Google será usada para identificar sua entrada. O e-mail e o telefone não aparecem na fila pública.</div>
+            <Button className="w-full" onClick={handleGoogleSignIn}>Continuar com Google</Button>
+          </div>
+        ) : !googleAuthenticated ? (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">Para entrar na fila, autentique-se com uma conta Google.</p>
+            <Button className="w-full" onClick={handleGoogleSignIn}>Continuar com Google</Button>
+          </div>
+        ) : !user.email_confirmed_at ? (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-foreground">O Google não confirmou o e-mail desta conta. Entre com uma conta Google com e-mail verificado.</div>
+        ) : verifiedPhone ? (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="flex items-center gap-2 rounded-lg bg-primary/5 p-3 text-sm text-primary"><ShieldCheck className="h-4 w-4" />Conta Google e telefone verificados</div>
             <div className="space-y-2">
-              <Label htmlFor="publicCustomerName">Seu Nome</Label>
-              <Input
-                id="publicCustomerName"
-                placeholder="Ex: João Silva"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                maxLength={100}
-                autoFocus
-              />
+              <Label htmlFor="publicPartySize" className="flex items-center gap-1.5"><Users className="h-4 w-4" />Quantidade de pessoas</Label>
+              <Input id="publicPartySize" type="number" min="1" max="20" value={partySize} onChange={(event) => setPartySize(event.target.value)} required />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="publicPartySize" className="flex items-center gap-1.5">
-                <Users className="h-4 w-4" />
-                Quantidade de Pessoas
-              </Label>
-              <Input
-                id="publicPartySize"
-                type="number"
-                min="1"
-                max="20"
-                value={partySize}
-                onChange={(e) => setPartySize(e.target.value)}
-              />
-            </div>
-
+            <p className="text-xs text-muted-foreground">Usaremos seus dados somente para gerenciar esta entrada e avisar sobre o atendimento. Não enviaremos marketing.</p>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => handleClose(false)}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={!customerName.trim() || loading}>
-                {loading ? "Entrando..." : "Entrar na Fila"}
-              </Button>
+              <Button type="button" variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
+              <Button type="submit" disabled={loading}>{loading ? "Entrando..." : "Entrar na Fila"}</Button>
+            </DialogFooter>
+          </form>
+        ) : (
+          <form onSubmit={otpSent ? verifyPhoneOtp : sendPhoneOtp} className="space-y-4">
+            <div className="flex items-center gap-2 rounded-lg bg-primary/5 p-3 text-sm text-primary"><Phone className="h-4 w-4" />Verifique seu telefone por SMS</div>
+            {!otpSent ? (
+              <div className="space-y-2">
+                <Label htmlFor="waitlist-phone">Telefone em formato internacional</Label>
+                <Input id="waitlist-phone" type="tel" placeholder="+5511999999999" value={phone} onChange={(event) => setPhone(event.target.value)} required autoFocus />
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label htmlFor="waitlist-phone-otp">Código de 6 dígitos enviado para {phone}</Label>
+                <Input id="waitlist-phone-otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value)} required autoFocus />
+              </div>
+            )}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
+              <Button type="submit" disabled={loading || (otpSent && otp.length !== 6)}>{loading ? "Aguarde..." : otpSent ? "Confirmar telefone" : "Enviar código"}</Button>
             </DialogFooter>
           </form>
         )}

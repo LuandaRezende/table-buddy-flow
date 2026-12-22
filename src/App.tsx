@@ -11,6 +11,7 @@ import Admin from "./pages/Admin";
 import PublicView from "./pages/PublicView";
 import NotFound from "./pages/NotFound";
 import Demo from "./pages/Demo";
+import ConfirmPresence from "./pages/ConfirmPresence";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
               <Route path="/admin" element={<Admin />} />
               <Route path="/r/:slug" element={<PublicView />} />
               <Route path="/demo" element={<Demo />} />
+              <Route path="/confirmar-presenca" element={<ConfirmPresence />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

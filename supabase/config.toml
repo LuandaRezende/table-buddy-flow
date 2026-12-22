@@ -1,1 +1,7 @@
 project_id = "erougmbkkjqsbfcshfvb"
+
+[functions.confirm-waitlist-presence]
+verify_jwt = false
+
+[functions.process-waitlist-expirations]
+verify_jwt = false
