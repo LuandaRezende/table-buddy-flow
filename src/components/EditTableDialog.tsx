@@ -10,18 +10,20 @@ interface EditTableDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   table: RestaurantTable | null;
-  onEdit: (tableId: string, name: string, capacity: number) => Promise<boolean>;
+  onEdit: (tableId: string, name: string, capacity: number, customerName?: string) => Promise<boolean>;
 }
 
 export function EditTableDialog({ open, onOpenChange, table, onEdit }: EditTableDialogProps) {
   const [name, setName] = useState("");
   const [capacity, setCapacity] = useState("4");
+  const [customerName, setCustomerName] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (table) {
       setName(table.name);
       setCapacity(String(table.capacity));
+      setCustomerName(table.current_customer || "");
     }
   }, [table]);
 
@@ -30,7 +32,7 @@ export function EditTableDialog({ open, onOpenChange, table, onEdit }: EditTable
     if (!name.trim() || !table) return;
 
     setLoading(true);
-    const success = await onEdit(table.id, name.trim(), parseInt(capacity) || 4);
+    const success = await onEdit(table.id, name.trim(), parseInt(capacity) || 4, table.status !== "free" ? customerName : undefined);
     setLoading(false);
 
     if (success) {
@@ -70,11 +72,24 @@ export function EditTableDialog({ open, onOpenChange, table, onEdit }: EditTable
               id="editCapacity"
               type="number"
               min="1"
-              max="50"
+              max="20"
               value={capacity}
               onChange={(e) => setCapacity(e.target.value)}
             />
           </div>
+
+          {table && table.status !== "free" && (
+            <div className="space-y-2 pt-2 border-t border-border/50">
+              <Label htmlFor="editCustomerName">Nome do Cliente ({table.status === "reserved" ? "Reserva" : "Ocupando"})</Label>
+              <Input
+                id="editCustomerName"
+                placeholder="Nome do cliente"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Deixe em branco para remover o nome.</p>
+            </div>
+          )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

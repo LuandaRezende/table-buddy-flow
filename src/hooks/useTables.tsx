@@ -66,9 +66,16 @@ export function useTables() {
   ) => {
     const updateData: Partial<RestaurantTable> = {
       status,
-      current_customer: status === "occupied" ? customerName || null : null,
+      current_customer: (status === "occupied" || status === "reserved") ? customerName || null : null,
       occupied_at: status === "occupied" ? new Date().toISOString() : null,
     };
+
+    // Optimistic UI update
+    setTables((prev) =>
+      prev.map((t) => (t.id === tableId ? { ...t, ...updateData } : t))
+    );
+
+    console.log('testeee', updateData)
 
     const { error } = await supabase
       .from("tables")
@@ -91,8 +98,8 @@ export function useTables() {
       toast({ title: "Nome inválido", description: "Nome da mesa deve ter entre 1 e 50 caracteres.", variant: "destructive" });
       return false;
     }
-    if (capacity < 1 || capacity > 100 || !Number.isInteger(capacity)) {
-      toast({ title: "Capacidade inválida", description: "Capacidade deve ser entre 1 e 100.", variant: "destructive" });
+    if (capacity < 1 || capacity > 20 || !Number.isInteger(capacity)) {
+      toast({ title: "Capacidade inválida", description: "A capacidade deve ser entre 1 e 20 lugares.", variant: "destructive" });
       return false;
     }
 
@@ -110,24 +117,35 @@ export function useTables() {
     return true;
   };
 
-  const updateTable = async (tableId: string, name: string, capacity: number) => {
+  const updateTable = async (tableId: string, name: string, capacity: number, customerName?: string) => {
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 50) {
       toast({ title: "Nome inválido", description: "Nome da mesa deve ter entre 1 e 50 caracteres.", variant: "destructive" });
       return false;
     }
-    if (capacity < 1 || capacity > 100 || !Number.isInteger(capacity)) {
-      toast({ title: "Capacidade inválida", description: "Capacidade deve ser entre 1 e 100.", variant: "destructive" });
+    if (capacity < 1 || capacity > 20 || !Number.isInteger(capacity)) {
+      toast({ title: "Capacidade inválida", description: "A capacidade deve ser entre 1 e 20 lugares.", variant: "destructive" });
       return false;
     }
 
+    const updateData: Partial<RestaurantTable> = { name: trimmedName, capacity };
+    if (customerName !== undefined) {
+      updateData.current_customer = customerName.trim() || null;
+    }
+
+    // Optimistic UI update
+    setTables((prev) =>
+      prev.map((t) => (t.id === tableId ? { ...t, ...updateData } : t))
+    );
+
     const { error } = await supabase
       .from("tables")
-      .update({ name: trimmedName, capacity })
+      .update(updateData)
       .eq("id", tableId);
 
     if (error) {
       toast({ title: "Erro ao atualizar mesa", description: error.message, variant: "destructive" });
+      fetchTables();
       return false;
     }
 
@@ -135,10 +153,15 @@ export function useTables() {
   };
 
   const deleteTable = async (tableId: string) => {
+    // Optimistic UI update to make it disappear instantly
+    setTables((prev) => prev.filter((t) => t.id !== tableId));
+
     const { error } = await supabase.from("tables").delete().eq("id", tableId);
 
     if (error) {
       toast({ title: "Erro ao excluir mesa", description: error.message, variant: "destructive" });
+      // Revert if error
+      fetchTables();
       return false;
     }
 

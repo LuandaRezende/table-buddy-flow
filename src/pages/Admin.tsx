@@ -8,27 +8,44 @@ import { TableCard } from "@/components/TableCard";
 import { WaitlistCard } from "@/components/WaitlistCard";
 import { AddToWaitlistDialog } from "@/components/AddToWaitlistDialog";
 import { OccupyTableDialog } from "@/components/OccupyTableDialog";
+import { ReserveTableDialog } from "@/components/ReserveTableDialog";
 import { CreateTableDialog } from "@/components/CreateTableDialog";
 import { EditTableDialog } from "@/components/EditTableDialog";
 import { EditWaitlistDialog } from "@/components/EditWaitlistDialog";
 import { SetupRestaurantDialog } from "@/components/SetupRestaurantDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { RestaurantTable, WaitlistEntry } from "@/lib/supabase";
-import { Plus, Users, LayoutGrid, ListOrdered, Loader2 } from "lucide-react";
+import { Plus, Users, LayoutGrid, ListOrdered, Loader2, BookOpen, CalendarClock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 
 export default function Admin() {
-  const { user, loading: authLoading, needsSetup, setupRestaurant } = useAuth();
+  const { user, restaurantId, loading: authLoading, needsSetup, setupRestaurant } = useAuth();
   const { tables, loading: tablesLoading, updateTableStatus, createTable, updateTable, deleteTable } = useTables();
-  const { waitlist, loading: waitlistLoading, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, seatCustomer, getNextInLine } = useWaitlist();
+  const { waitlist, loading: waitlistLoading, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, seatCustomer } = useWaitlist();
   const { toast } = useToast();
 
   const [addWaitlistOpen, setAddWaitlistOpen] = useState(false);
   const [occupyDialogOpen, setOccupyDialogOpen] = useState(false);
+  const [reserveDialogOpen, setReserveDialogOpen] = useState(false);
   const [createTableOpen, setCreateTableOpen] = useState(false);
   const [editTableOpen, setEditTableOpen] = useState(false);
   const [editWaitlistOpen, setEditWaitlistOpen] = useState(false);
+  const [deleteTableOpen, setDeleteTableOpen] = useState(false);
+  const [tableToDelete, setTableToDelete] = useState<RestaurantTable | null>(null);
+  const [deleteWaitlistOpen, setDeleteWaitlistOpen] = useState(false);
+  const [waitlistEntryToDelete, setWaitlistEntryToDelete] = useState<WaitlistEntry | null>(null);
   const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
   const [selectedWaitlistEntry, setSelectedWaitlistEntry] = useState<WaitlistEntry | null>(null);
 
@@ -59,11 +76,26 @@ export default function Admin() {
     setSelectedTable(table);
     setOccupyDialogOpen(true);
   };
+  
+  const handleReserveTable = (table: RestaurantTable) => {
+    setSelectedTable(table);
+    setReserveDialogOpen(true);
+  };
 
   const handleConfirmOccupy = async (tableId: string, customerName: string) => {
     const success = await updateTableStatus(tableId, "occupied", customerName);
     if (success) {
-      toast({ title: "Mesa ocupada!", description: `${selectedTable?.name} está agora ocupada.` });
+      const tableName = selectedTable?.name || tables.find(t => t.id === tableId)?.name || "Mesa";
+      toast({ title: "Mesa ocupada!", description: `${tableName} está agora ocupada.` });
+    }
+    return success;
+  };
+
+  const handleConfirmReserve = async (tableId: string, customerName: string) => {
+    const success = await updateTableStatus(tableId, "reserved", customerName);
+    if (success) {
+      const tableName = selectedTable?.name || tables.find(t => t.id === tableId)?.name || "Mesa";
+      toast({ title: "Mesa Reservada!", description: `${tableName} reservada com sucesso.` });
     }
     return success;
   };
@@ -87,36 +119,53 @@ export default function Admin() {
   };
 
   const handleFreeTable = async (table: RestaurantTable) => {
-    const success = await updateTableStatus(table.id, "free");
-    
-    if (success) {
-      // Find the first person in line whose party fits the table capacity
-      const nextInLine = waitlist.find(entry => entry.party_size <= table.capacity) || null;
-      
-      if (nextInLine) {
-        const seatSuccess = await seatCustomer(nextInLine.id, table.id);
-        if (seatSuccess) {
-          await updateTableStatus(table.id, "occupied", nextInLine.customer_name);
-          toast({
-            title: "Cliente alocado automaticamente!",
-            description: `${nextInLine.customer_name} (${nextInLine.party_size} pessoas) foi alocado à ${table.name} (${table.capacity} lugares).`,
-          });
-        }
-      } else {
-        toast({ title: "Mesa liberada!", description: `${table.name} está agora livre.` });
-      }
-    }
-  };
+    if (!restaurantId) return;
+    const { data, error } = await supabase.functions.invoke("release-and-assign-waitlist", {
+      body: { restaurantId, tableId: table.id },
+    });
 
-  const handleDeleteTable = async (table: RestaurantTable) => {
-    if (table.status === "occupied") {
-      toast({ title: "Erro", description: "Não é possível excluir uma mesa ocupada.", variant: "destructive" });
+    if (error) {
+      let message = error.message;
+      const response = (error as Error & { context?: unknown }).context;
+      if (response instanceof Response) {
+        try {
+          const body = await response.clone().json();
+          if (typeof body.error === "string") message = body.error;
+        } catch {
+          // Keep the SDK error message if the response is not JSON.
+        }
+      }
+      toast({ title: "Erro ao liberar mesa", description: message, variant: "destructive" });
       return;
     }
-    const success = await deleteTable(table.id);
-    if (success) {
-      toast({ title: "Mesa excluída!", description: `${table.name} foi removida.` });
+
+    toast(data?.assigned
+      ? { title: "Solicitação de confirmação enviada", description: "A mesa ficará reservada por até 5 minutos." }
+      : {
+          title: "Mesa liberada!",
+          description: data?.emailNotConfigured
+            ? "A confirmação automática está pausada até configurar o provedor de e-mail."
+            : `${table.name} está agora livre.`,
+        });
+  };
+
+  const handleDeleteTableClick = (table: RestaurantTable) => {
+    if (table.status === "occupied" || table.status === "reserved") {
+      toast({ title: "Erro", description: "Não é possível excluir uma mesa em uso ou reservada.", variant: "destructive" });
+      return;
     }
+    setTableToDelete(table);
+    setDeleteTableOpen(true);
+  };
+
+  const confirmDeleteTable = async () => {
+    if (!tableToDelete) return;
+    const success = await deleteTable(tableToDelete.id);
+    if (success) {
+      toast({ title: "Mesa excluída!", description: `${tableToDelete.name} foi removida.` });
+    }
+    setDeleteTableOpen(false);
+    setTableToDelete(null);
   };
 
   const handleEditTable = (table: RestaurantTable) => {
@@ -124,8 +173,8 @@ export default function Admin() {
     setEditTableOpen(true);
   };
 
-  const handleConfirmEditTable = async (tableId: string, name: string, capacity: number) => {
-    const success = await updateTable(tableId, name, capacity);
+  const handleConfirmEditTable = async (tableId: string, name: string, capacity: number, customerName?: string) => {
+    const success = await updateTable(tableId, name, capacity, customerName);
     if (success) {
       toast({ title: "Mesa atualizada!", description: `${name} foi atualizada.` });
     }
@@ -145,11 +194,19 @@ export default function Admin() {
     return success;
   };
 
-  const handleRemoveFromWaitlist = async (entry: WaitlistEntry) => {
-    const success = await removeFromWaitlist(entry.id);
+  const handleRemoveFromWaitlistClick = (entry: WaitlistEntry) => {
+    setWaitlistEntryToDelete(entry);
+    setDeleteWaitlistOpen(true);
+  };
+
+  const confirmRemoveFromWaitlist = async () => {
+    if (!waitlistEntryToDelete) return;
+    const success = await removeFromWaitlist(waitlistEntryToDelete.id);
     if (success) {
-      toast({ title: "Removido da fila!", description: `${entry.customer_name} foi removido.` });
+      toast({ title: "Removido da fila!", description: `${waitlistEntryToDelete.customer_name} foi removido.` });
     }
+    setDeleteWaitlistOpen(false);
+    setWaitlistEntryToDelete(null);
   };
 
   const handleCreateTable = async (name: string, capacity: number) => {
@@ -162,6 +219,7 @@ export default function Admin() {
 
   const freeTables = tables.filter((t) => t.status === "free");
   const occupiedTables = tables.filter((t) => t.status === "occupied");
+  const reservedTables = tables.filter((t) => t.status === "reserved");
 
   const isLoading = tablesLoading || waitlistLoading;
 
@@ -176,27 +234,32 @@ export default function Admin() {
           </div>
         ) : (
           <Tabs defaultValue="tables" className="w-full">
-            <TabsList className="w-full mb-4">
-              <TabsTrigger value="tables" className="flex-1 gap-2">
+            <TabsList className="w-full mb-4 overflow-x-auto justify-start border overflow-y-hidden shrink-0 flex flex-nowrap h-auto p-1">
+              <TabsTrigger value="tables" className="flex-1 gap-2 whitespace-nowrap min-w-min">
                 <LayoutGrid className="h-4 w-4" />
                 Mesas ({tables.length})
               </TabsTrigger>
-              <TabsTrigger value="waitlist" className="flex-1 gap-2">
+              <TabsTrigger value="waitlist" className="flex-1 gap-2 whitespace-nowrap min-w-min">
                 <ListOrdered className="h-4 w-4" />
                 Fila ({waitlist.length})
               </TabsTrigger>
+
             </TabsList>
 
             <TabsContent value="tables" className="mt-0">
               {/* Stats */}
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="p-3 rounded-lg bg-table-free-bg border border-table-free/20">
-                  <p className="text-2xl font-bold text-table-free">{freeTables.length}</p>
-                  <p className="text-sm text-muted-foreground">Livres</p>
+              <div className="grid grid-cols-3 gap-3 mb-4">
+                <div className="p-3 rounded-lg bg-table-free-bg border border-table-free/20 flex flex-col items-center sm:items-start text-center sm:text-left">
+                  <p className="text-xl sm:text-2xl font-bold text-table-free">{freeTables.length}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Livres</p>
                 </div>
-                <div className="p-3 rounded-lg bg-table-occupied-bg border border-table-occupied/20">
-                  <p className="text-2xl font-bold text-table-occupied">{occupiedTables.length}</p>
-                  <p className="text-sm text-muted-foreground">Ocupadas</p>
+                <div className="p-3 rounded-lg bg-table-occupied-bg border border-table-occupied/20 flex flex-col items-center sm:items-start text-center sm:text-left">
+                  <p className="text-xl sm:text-2xl font-bold text-table-occupied">{occupiedTables.length}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Ocupadas</p>
+                </div>
+                <div className="p-3 rounded-lg bg-table-reserved-bg border border-table-reserved/20 flex flex-col items-center sm:items-start text-center sm:text-left">
+                  <p className="text-xl sm:text-2xl font-bold text-table-reserved">{reservedTables.length}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">Reservadas</p>
                 </div>
               </div>
 
@@ -211,15 +274,16 @@ export default function Admin() {
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {tables.map((table) => (
                     <TableCard
                       key={table.id}
                       table={table}
                       onOccupy={handleOccupyTable}
                       onFree={handleFreeTable}
+                      onReserve={handleReserveTable}
                       onEdit={handleEditTable}
-                      onDelete={handleDeleteTable}
+                      onDelete={handleDeleteTableClick}
                     />
                   ))}
                 </div>
@@ -241,33 +305,45 @@ export default function Admin() {
                       entry={entry}
                       position={index + 1}
                       onEdit={handleEditWaitlistEntry}
-                      onRemove={handleRemoveFromWaitlist}
+                      onRemove={handleRemoveFromWaitlistClick}
                     />
                   ))}
                 </div>
               )}
             </TabsContent>
+
           </Tabs>
         )}
       </main>
 
       {/* Fixed bottom actions */}
-      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4">
-        <div className="container flex gap-3">
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 z-10">
+        <div className="container flex gap-2 sm:gap-3">
           <Button
             variant="outline"
-            className="flex-1"
+            className="flex-1 px-2 text-xs sm:text-sm"
             onClick={() => setCreateTableOpen(true)}
           >
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4 mr-1 sm:mr-2" />
             Nova Mesa
           </Button>
           <Button
-            className="flex-1"
+            variant="secondary"
+            className="flex-1 px-2 text-xs sm:text-sm"
+            onClick={() => {
+              setSelectedTable(null);
+              setReserveDialogOpen(true);
+            }}
+          >
+            <CalendarClock className="h-4 w-4 mr-1 sm:mr-2" />
+            Criar Reserva
+          </Button>
+          <Button
+            className="flex-1 px-2 text-xs sm:text-sm"
             onClick={() => setAddWaitlistOpen(true)}
           >
-            <Users className="h-4 w-4 mr-2" />
-            Adicionar à Fila
+            <Users className="h-4 w-4 mr-1 sm:mr-2" />
+            Adicionar Fila
           </Button>
         </div>
       </div>
@@ -290,6 +366,13 @@ export default function Admin() {
         onOccupy={handleConfirmOccupy}
         onSeatFromWaitlist={handleSeatFromWaitlist}
       />
+      <ReserveTableDialog
+        open={reserveDialogOpen}
+        onOpenChange={setReserveDialogOpen}
+        table={selectedTable}
+        freeTables={freeTables}
+        onReserve={handleConfirmReserve}
+      />
       <CreateTableDialog
         open={createTableOpen}
         onOpenChange={setCreateTableOpen}
@@ -307,6 +390,40 @@ export default function Admin() {
         entry={selectedWaitlistEntry}
         onEdit={handleConfirmEditWaitlist}
       />
+      
+      <AlertDialog open={deleteTableOpen} onOpenChange={setDeleteTableOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir mesa</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir a mesa "{tableToDelete?.name}"? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteTable} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={deleteWaitlistOpen} onOpenChange={setDeleteWaitlistOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apagar da fila</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja apagar "{waitlistEntryToDelete?.customer_name}" da fila de espera? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmRemoveFromWaitlist} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Apagar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

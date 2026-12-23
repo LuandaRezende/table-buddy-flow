@@ -25,6 +25,7 @@ export default {
         foreground: "hsl(var(--foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -70,6 +71,11 @@ export default {
           DEFAULT: "hsl(var(--table-occupied))",
           foreground: "hsl(var(--table-occupied-foreground))",
           bg: "hsl(var(--table-occupied-bg))",
+        },
+        "table-reserved": {
+          DEFAULT: "hsl(var(--table-reserved))",
+          foreground: "hsl(var(--table-reserved-foreground))",
+          bg: "hsl(var(--table-reserved-bg))",
         },
         waitlist: {
           DEFAULT: "hsl(var(--waitlist))",

@@ -45,12 +45,13 @@ export function AdminHeader() {
     <header className="sticky top-0 z-50 bg-card border-b border-border">
       <div className="container py-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-lg">M</span>
+          <div className="h-9 w-9 relative flex items-center justify-center">
+            <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain" />
           </div>
-          <div className="hidden sm:block">
-            <h1 className="font-semibold text-foreground leading-tight">Mesa Manager</h1>
-            <p className="text-xs text-muted-foreground">{user?.email}</p>
+          <div className="hidden sm:flex flex-col justify-center">
+            <h1 className="font-bold text-foreground leading-none mt-1">Cervefy</h1>
+            <p className="text-[9px] font-bold text-primary tracking-wider uppercase mt-[3px] mb-0.5 leading-none">Gestão de Mesas</p>
+            <p className="text-xs text-muted-foreground leading-none">{user?.email}</p>
           </div>
         </div>
 

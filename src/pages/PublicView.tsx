@@ -1,18 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { usePublicTables } from "@/hooks/usePublicTables";
 import { TableCard } from "@/components/TableCard";
 import { WaitlistPublicModal } from "@/components/WaitlistPublicModal";
 import { PublicAddToWaitlistDialog } from "@/components/PublicAddToWaitlistDialog";
-import { Loader2, Utensils, AlertCircle, Users, UserPlus } from "lucide-react";
+import { Loader2, Table2, AlertCircle, Users, UserPlus } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function PublicView() {
   const { slug } = useParams<{ slug: string }>();
   const { tables, waitlistCount, waitlistEntries, restaurant, loading, error, refetch } = usePublicTables(slug || "");
+  const { user } = useAuth();
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [showAddToWaitlist, setShowAddToWaitlist] = useState(false);
+
+  useEffect(() => {
+    if (!user || !restaurant) return;
+    const url = new URL(window.location.href);
+    const pendingRestaurantId = url.searchParams.get("waitlistRestaurant");
+    if (pendingRestaurantId === restaurant.id) {
+      url.searchParams.delete("waitlistRestaurant");
+      window.history.replaceState({}, "", url.toString());
+      setShowAddToWaitlist(true);
+    }
+  }, [user?.id, restaurant?.id]);
 
   if (loading) {
     return (
@@ -44,8 +57,8 @@ export default function PublicView() {
       <header className="sticky top-0 z-50 bg-card border-b border-border">
         <div className="container py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-              <Utensils className="h-5 w-5 text-primary-foreground" />
+            <div className="h-10 w-10 relative flex items-center justify-center">
+              <img src="/images/logo-fundo-transparente.png" alt="Logo" className="w-full h-full object-contain drop-shadow-sm" />
             </div>
             <div>
               <h1 className="font-semibold text-foreground leading-tight">{restaurant.name}</h1>
@@ -79,7 +92,7 @@ export default function PublicView() {
         {/* Tables grid */}
         {tables.length === 0 ? (
           <div className="text-center py-12">
-            <Utensils className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+            <Table2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
             <p className="text-muted-foreground">Nenhuma mesa cadastrada</p>
           </div>
         ) : (
