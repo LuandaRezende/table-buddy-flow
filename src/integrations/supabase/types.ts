@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      customer_phone_verifications: {
+        Row: {
+          phone_e164: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          phone_e164: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          phone_e164?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -182,6 +201,9 @@ export type Database = {
           id: string
           name: string
           occupied_at: string | null
+          reservation_expires_at: string | null
+          reserved_at: string | null
+          reserved_for_waitlist_id: string | null
           restaurant_id: string
           status: Database["public"]["Enums"]["table_status_enum_legacy"]
           updated_at: string
@@ -194,6 +216,9 @@ export type Database = {
           id?: string
           name: string
           occupied_at?: string | null
+          reservation_expires_at?: string | null
+          reserved_at?: string | null
+          reserved_for_waitlist_id?: string | null
           restaurant_id: string
           status?: Database["public"]["Enums"]["table_status_enum_legacy"]
           updated_at?: string
@@ -205,11 +230,21 @@ export type Database = {
           id?: string
           name?: string
           occupied_at?: string | null
+          reservation_expires_at?: string | null
+          reserved_at?: string | null
+          reserved_for_waitlist_id?: string | null
           restaurant_id?: string
           status?: Database["public"]["Enums"]["table_status_enum_legacy"]
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tables_reserved_for_waitlist_id_fkey"
+            columns: ["reserved_for_waitlist_id"]
+            isOneToOne: false
+            referencedRelation: "waitlist"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tables_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -222,10 +257,18 @@ export type Database = {
       waitlist: {
         Row: {
           access_token: string | null
+          confirmation_confirmed_at: string | null
+          confirmation_expires_at: string | null
+          confirmation_requested_at: string | null
+          confirmation_token_hash: string | null
           created_at: string
+          customer_email: string | null
           customer_name: string
+          google_sub: string | null
           id: string
           party_size: number
+          phone_e164: string | null
+          phone_verified_at: string | null
           restaurant_id: string
           seated_at: string | null
           status: string
@@ -234,10 +277,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           access_token?: string | null
+          confirmation_confirmed_at?: string | null
+          confirmation_expires_at?: string | null
+          confirmation_requested_at?: string | null
+          confirmation_token_hash?: string | null
           created_at?: string
+          customer_email?: string | null
           customer_name: string
+          google_sub?: string | null
           id?: string
           party_size?: number
+          phone_e164?: string | null
+          phone_verified_at?: string | null
           restaurant_id: string
           seated_at?: string | null
           status?: string
@@ -245,10 +296,18 @@ export type Database = {
         }
         Update: {
           access_token?: string | null
+          confirmation_confirmed_at?: string | null
+          confirmation_expires_at?: string | null
+          confirmation_requested_at?: string | null
+          confirmation_token_hash?: string | null
           created_at?: string
+          customer_email?: string | null
           customer_name?: string
+          google_sub?: string | null
           id?: string
           party_size?: number
+          phone_e164?: string | null
+          phone_verified_at?: string | null
           restaurant_id?: string
           seated_at?: string | null
           status?: string
@@ -279,6 +338,10 @@ export type Database = {
       can_become_first_admin: {
         Args: { _restaurant_id: string }
         Returns: boolean
+      }
+      get_my_verified_waitlist_phone: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       get_restaurant_waitlist_count: {
         Args: { _restaurant_id: string }
@@ -323,6 +386,7 @@ export type Database = {
         Args: { _access_token: string; _entry_id: string }
         Returns: boolean
       }
+      self_remove_my_waitlist: { Args: { _entry_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "staff"

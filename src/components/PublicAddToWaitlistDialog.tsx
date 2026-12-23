@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserPlus, Users, Phone, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { lovable } from "@/integrations/lovable";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -24,6 +26,7 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [result, setResult] = useState<{ entryId: string } | null>(null);
 
   const googleAuthenticated = user?.app_metadata?.provider === "google" ||
@@ -44,12 +47,28 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
   const handleGoogleSignIn = async () => {
     const redirect = new URL(window.location.href);
     redirect.searchParams.set("waitlistRestaurant", restaurantId);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: redirect.toString() },
-    });
-    if (error) {
-      toast({ title: "Erro no acesso com Google", description: error.message, variant: "destructive" });
+    setGoogleLoading(true);
+
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: redirect.toString(),
+        extraParams: { prompt: "select_account" },
+      });
+
+      if (result.error) {
+        toast({ title: "Erro no acesso com Google", description: result.error.message, variant: "destructive" });
+        return;
+      }
+
+      if (result.redirected) return;
+    } catch (error) {
+      toast({
+        title: "Erro no acesso com Google",
+        description: error instanceof Error ? error.message : "Não foi possível conectar sua conta Google.",
+        variant: "destructive",
+      });
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -174,12 +193,12 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
         ) : !user ? (
           <div className="space-y-4">
             <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">Sua conta Google será usada para identificar sua entrada. O e-mail e o telefone não aparecem na fila pública.</div>
-            <Button className="w-full" onClick={handleGoogleSignIn}>Continuar com Google</Button>
+            <GoogleSignInButton onClick={handleGoogleSignIn} disabled={googleLoading} />
           </div>
         ) : !googleAuthenticated ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">Para entrar na fila, autentique-se com uma conta Google.</p>
-            <Button className="w-full" onClick={handleGoogleSignIn}>Continuar com Google</Button>
+            <GoogleSignInButton onClick={handleGoogleSignIn} disabled={googleLoading} />
           </div>
         ) : !user.email_confirmed_at ? (
           <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-foreground">O Google não confirmou o e-mail desta conta. Entre com uma conta Google com e-mail verificado.</div>
