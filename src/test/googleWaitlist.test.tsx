@@ -24,7 +24,7 @@ const openDialog = () => render(<PublicAddToWaitlistDialog open onOpenChange={vi
 
 test('inicia Google mantendo o restaurante na URL pública de retorno', async () => {
   openDialog();
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar com Google', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: /^Continuar com Google$/ }));
   await waitFor(() => expect(mocks.signIn).toHaveBeenCalledWith('google', {
     redirect_uri: `${window.location.origin}/r/restaurante-teste?waitlistRestaurant=restaurant-test`,
     extraParams: { prompt: 'select_account' },
@@ -40,7 +40,7 @@ test('não permite cadastrar na fila antes da autenticação', () => {
 test('exibe a falha de Google e permite tentar novamente', async () => {
   mocks.signIn.mockResolvedValue({ error: new Error('Acesso cancelado') });
   openDialog();
-  const button = screen.getByRole('button', { name: 'Continuar com Google', exact: true });
+  const button = screen.getByRole('button', { name: /^Continuar com Google$/ });
   fireEvent.click(button);
   await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith({
     title: 'Erro no acesso com Google', description: 'Acesso cancelado', variant: 'destructive',
