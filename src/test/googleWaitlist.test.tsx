@@ -47,3 +47,29 @@ test('exibe a falha de Google e permite tentar novamente', async () => {
   }));
   await waitFor(() => expect(button).toBeEnabled());
 });
+
+test('atualiza a fila pública depois que o cliente remove a própria entrada', async () => {
+  mocks.user = {
+    id: 'user-google',
+    email_confirmed_at: '2026-12-24T15:00:00Z',
+    app_metadata: { provider: 'google' },
+    identities: [{ provider: 'google' }],
+    user_metadata: { full_name: 'Cliente Google' },
+  };
+  mocks.rpc.mockImplementation((name: string) => {
+    if (name === 'get_my_verified_waitlist_phone') return Promise.resolve({ data: '+5511999999999' });
+    if (name === 'self_add_to_waitlist') return Promise.resolve({ data: 'entry-id' });
+    if (name === 'self_remove_my_waitlist') return Promise.resolve({ data: true });
+    return Promise.resolve({ data: null });
+  });
+  const onAdded = vi.fn();
+  render(<PublicAddToWaitlistDialog open onOpenChange={vi.fn()} restaurantId="restaurant-test" onAdded={onAdded} />);
+
+  await waitFor(() => expect(screen.getByLabelText('Quantidade de pessoas')).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: /^Entrar na Fila$/ }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Você está na fila!' })).toBeInTheDocument());
+  expect(onAdded).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Sair da Fila' }));
+  await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(2));
+});

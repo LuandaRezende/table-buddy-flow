@@ -158,6 +158,7 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
 
     setResult(null);
     setPartySize("2");
+    onAdded?.();
     onOpenChange(false);
     toast({ title: "Removido da fila", description: "Você saiu da lista de espera." });
   };
