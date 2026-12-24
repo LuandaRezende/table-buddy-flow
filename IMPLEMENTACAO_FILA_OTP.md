@@ -2,6 +2,15 @@
 
 Este documento descreve o estado do código local em 21/12/2026. **(feito)** significa presente nas alterações locais; não garante que a migration ou função já esteja publicada no Supabase. **(parcial)** indica que existe uma parte, mas falta configuração, integração ou validação. **(não feito)** indica que ainda precisa ser implementado.
 
+## Etapa iniciada em 23/12/2026 — integração Google
+
+- Google foi habilitado no Lovable Cloud com o provedor gerenciado, sem exigir credenciais próprias do Google Cloud.
+- O diálogo de entrada na fila usa `lovable.auth.signInWithOAuth`, com retorno para a página pública do restaurante e reabertura após a sessão ser reconhecida.
+- O botão segue a identidade oficial do Google nos temas claro e escuro; ambos foram verificados na prévia.
+- A migration `drizzle/migrations/0000_enable_google_waitlist_identity.sql` foi aplicada: identidade Google, verificação de telefone, consulta autenticada do próprio telefone e remoção da própria entrada. As definições do frontend foram regeneradas.
+- A compilação passou. O login real e o retorno com uma conta Google ainda precisam ser validados: o endereço público da prévia exige acesso ao Lovable e o servidor local não atende o redirecionamento gerenciado `/~oauth`.
+- Esta etapa não configura Meta/WhatsApp, envio de OTP, e-mails ou cron. Os requisitos e pendências abaixo são o levantamento histórico de 21/12/2026; esta atualização substitui o diagnóstico antigo de Google desabilitado.
+
 ## Requisitos conversados
 
 ### Cadastro e identidade
