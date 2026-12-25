@@ -1,0 +1,1 @@
+ALTER POLICY "Authenticated users can create restaurants" ON public.restaurants TO authenticated WITH CHECK ((select auth.uid()) IS NOT NULL);
