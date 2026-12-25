@@ -9,6 +9,7 @@ import { lovable } from "@/integrations/lovable";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { formatPhone, normalizePhone } from "@/lib/phone";
 
 interface PublicAddToWaitlistDialogProps {
   open: boolean;
@@ -22,6 +23,8 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
   const { toast } = useToast();
   const [partySize, setPartySize] = useState("2");
   const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState(false);
+  const [sentPhone, setSentPhone] = useState("");
   const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -40,7 +43,7 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
     supabase.rpc("get_my_verified_waitlist_phone").then(({ data }) => {
       const storedPhone = typeof data === "string" ? data : null;
       setVerifiedPhone(storedPhone);
-      if (storedPhone) setPhone(storedPhone);
+      if (storedPhone) setPhone(formatPhone(storedPhone));
     });
   }, [user?.id]);
 
@@ -74,11 +77,12 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
 
   const sendPhoneOtp = async (event: React.FormEvent) => {
     event.preventDefault();
-    const normalizedPhone = phone.replace(/[\s()-]/g, "");
-    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
-      toast({ title: "Telefone inválido", description: "Informe o telefone no formato internacional, por exemplo +5511999999999.", variant: "destructive" });
+    const normalizedPhone = normalizePhone(phone);
+    if (!normalizedPhone) {
+      setPhoneError(true);
       return;
     }
+    setPhoneError(false);
 
     setLoading(true);
     const { error } = await supabase.functions.invoke("send-phone-otp", { body: { phone: normalizedPhone } });
@@ -88,7 +92,8 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
       return;
     }
 
-    setPhone(normalizedPhone);
+    setSentPhone(normalizedPhone);
+    setPhone(formatPhone(normalizedPhone));
     setOtpSent(true);
     toast({ title: "Código enviado", description: "Confira as mensagens SMS do telefone informado." });
   };
@@ -96,7 +101,7 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
   const verifyPhoneOtp = async (event: React.FormEvent) => {
     event.preventDefault();
     setLoading(true);
-    const { error } = await supabase.functions.invoke("verify-phone-otp", { body: { phone, code: otp } });
+    const { error } = await supabase.functions.invoke("verify-phone-otp", { body: { phone: sentPhone, code: otp } });
     setLoading(false);
     if (error) {
       toast({ title: "Código inválido ou expirado", description: error.message, variant: "destructive" });
@@ -105,7 +110,7 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
 
     setOtp("");
     setOtpSent(false);
-    setVerifiedPhone(phone);
+    setVerifiedPhone(sentPhone);
     toast({ title: "Telefone verificado", description: "Agora você pode entrar na fila." });
   };
 
@@ -221,8 +226,26 @@ export function PublicAddToWaitlistDialog({ open, onOpenChange, restaurantId, on
             <div className="flex items-center gap-2 rounded-lg bg-primary/5 p-3 text-sm text-primary"><Phone className="h-4 w-4" />Verifique seu telefone por SMS</div>
             {!otpSent ? (
               <div className="space-y-2">
-                <Label htmlFor="waitlist-phone">Telefone em formato internacional</Label>
-                <Input id="waitlist-phone" type="tel" placeholder="+5511999999999" value={phone} onChange={(event) => setPhone(event.target.value)} required autoFocus />
+                <Label htmlFor="waitlist-phone">Seu telefone com DDD</Label>
+                <Input
+                  id="waitlist-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="(35) 98818-3184"
+                  value={phone}
+                  onChange={(event) => { setPhone(formatPhone(event.target.value)); setPhoneError(false); }}
+                  onBlur={() => setPhoneError(!!phone && !normalizePhone(phone))}
+                  aria-invalid={phoneError}
+                  aria-describedby={phoneError ? "waitlist-phone-error" : "waitlist-phone-help"}
+                  required
+                  autoFocus
+                />
+                {phoneError ? (
+                  <p id="waitlist-phone-error" role="alert" className="text-sm text-destructive">Confira o DDD e o número: use 10 ou 11 dígitos, como (35) 98818-3184.</p>
+                ) : (
+                  <p id="waitlist-phone-help" className="text-xs text-muted-foreground">Digite o DDD e o número. Pode colar com 55 também; adicionamos o código do Brasil automaticamente. Para outros países, use + e o código do país.</p>
+                )}
               </div>
             ) : (
               <div className="space-y-2">

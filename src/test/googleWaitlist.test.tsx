@@ -5,10 +5,11 @@ const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
   toast: vi.fn(),
   rpc: vi.fn(),
+  invoke: vi.fn(),
   user: null as unknown,
 }));
 vi.mock('@/integrations/lovable', () => ({ lovable: { auth: { signInWithOAuth: mocks.signIn } } }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: mocks.rpc } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: mocks.rpc, functions: { invoke: mocks.invoke } } }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 
@@ -17,10 +18,34 @@ beforeEach(() => {
   mocks.user = null;
   mocks.signIn.mockResolvedValue({ redirected: true });
   mocks.rpc.mockResolvedValue({ data: null });
+  mocks.invoke.mockResolvedValue({ data: {}, error: null });
   window.history.replaceState({}, '', '/r/restaurante-teste');
 });
 
 const openDialog = () => render(<PublicAddToWaitlistDialog open onOpenChange={vi.fn()} restaurantId="restaurant-test" />);
+
+test('aplica máscara e envia o telefone com 55 corretamente nas duas etapas', async () => {
+  mocks.user = { id: 'user-google', email_confirmed_at: '2026-12-24T15:00:00Z', app_metadata: { provider: 'google' } };
+  openDialog();
+  fireEvent.change(screen.getByLabelText('Seu telefone com DDD'), { target: { value: '5535988183184' } });
+  expect(screen.getByLabelText('Seu telefone com DDD')).toHaveValue('+55 (35) 98818-3184');
+  fireEvent.click(screen.getByRole('button', { name: /^Enviar código$/ }));
+  await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith('send-phone-otp', { body: { phone: '+5535988183184' } }));
+  const code = await screen.findByLabelText('Código de 6 dígitos enviado para +55 (35) 98818-3184');
+  fireEvent.change(code, { target: { value: '123456' } });
+  fireEvent.click(screen.getByRole('button', { name: /^Confirmar telefone$/ }));
+  await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith('verify-phone-otp', { body: { phone: '+5535988183184', code: '123456' } }));
+  await screen.findByText('Conta Google e telefone verificados');
+});
+
+test('mostra orientação e não envia código para telefone incompleto', () => {
+  mocks.user = { id: 'user-google', email_confirmed_at: '2026-12-24T15:00:00Z', app_metadata: { provider: 'google' } };
+  openDialog();
+  fireEvent.change(screen.getByLabelText('Seu telefone com DDD'), { target: { value: '35988' } });
+  fireEvent.click(screen.getByRole('button', { name: /^Enviar código$/ }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Confira o DDD e o número');
+  expect(mocks.invoke).not.toHaveBeenCalled();
+});
 
 test('inicia Google mantendo o restaurante na URL pública de retorno', async () => {
   openDialog();
